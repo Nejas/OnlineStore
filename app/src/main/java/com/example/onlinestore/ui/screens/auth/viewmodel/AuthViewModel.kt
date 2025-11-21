@@ -3,6 +3,9 @@ package com.example.onlinestore.ui.screens.auth.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.onlinestore.domain.models.User
+import com.example.onlinestore.domain.repository.IAuthRepository
+import com.example.onlinestore.domain.usecases.auth.CheckAuthStatusUseCase
 import com.example.onlinestore.domain.usecases.auth.LoginUseCase
 import com.example.onlinestore.domain.usecases.auth.RegisterUseCase
 import com.example.onlinestore.ui.screens.auth.data.AuthState
@@ -18,7 +21,9 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
-    private val registerUseCase: RegisterUseCase
+    private val registerUseCase: RegisterUseCase,
+    private val checkAuthStatusUseCase: CheckAuthStatusUseCase,
+    private val authRepository: IAuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
@@ -146,7 +151,21 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
+    suspend fun checkAuthStatus(): Boolean {
+        return try {
+            val result = checkAuthStatusUseCase()
+            if (result) {
+                _state.value = _state.value.copy(isLoggedIn = true)
+            }
+            result
+        } catch (e: Exception) {
+            false
+        }
+    }
 
+    fun getCurrentUser(): User? {
+        return authRepository.getCurrentUser()
+    }
     private fun clearError() {
         _state.value = _state.value.copy(error = null)
     }

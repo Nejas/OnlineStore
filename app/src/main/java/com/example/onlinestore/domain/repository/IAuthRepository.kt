@@ -16,5 +16,7 @@ interface IAuthRepository {
     suspend fun logout()
     fun getCurrentUser(): User?
     fun isLoggedIn(): Boolean
+    suspend fun validateToken(): Boolean
     suspend fun refreshToken(): Result<String>
+
 }

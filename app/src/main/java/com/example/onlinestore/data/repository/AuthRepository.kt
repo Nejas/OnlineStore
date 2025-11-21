@@ -28,7 +28,7 @@ class AuthRepository @Inject constructor(
 
                 if (loginResponse != null) {
                     println("🟢 REPOSITORY: Login SUCCESS, token: ${loginResponse.token.take(10)}..., user: ${loginResponse.user.email}")
-
+                    preferences.saveUser(loginResponse.user)
                     preferences.saveToken(loginResponse.token)
                     val authResponse = loginResponse.toDomain()
                     println("🟢 REPOSITORY: Returning AuthResponse")
@@ -73,6 +73,7 @@ class AuthRepository @Inject constructor(
                 if (loginResponse != null) {
                     // Сохраняем токен
                     preferences.saveToken(loginResponse.token)
+                    preferences.saveUser(loginResponse.user)
                     Result.success(loginResponse.toDomain())
                 } else {
                     Result.failure(Exception("Empty response from server"))
@@ -90,16 +91,64 @@ class AuthRepository @Inject constructor(
     }
 
     override fun getCurrentUser(): User? {
-        // TODO: Реализовать получение пользователя из preferences
-        return null
+        println("🟡 REPOSITORY: Getting current user from preferences...")
+        val userResponse = preferences.getUser()
+        println("🟡 REPOSITORY: User from preferences: ${userResponse?.email ?: "null"}")
+
+        return userResponse?.toDomain()
     }
 
     override fun isLoggedIn(): Boolean {
-        return preferences.getToken().isNotEmpty()
+        val token = preferences.getToken()
+        val user = preferences.getUser()
+        val isLoggedIn = token.isNotEmpty() && user != null
+        println("🟡 REPOSITORY: isLoggedIn check - token: ${token.isNotEmpty()}, user: ${user != null}, result: $isLoggedIn")
+        return isLoggedIn
     }
+    // data/repository/AuthRepository.kt
+    override suspend fun validateToken(): Boolean {
+        val token = preferences.getToken()
+        val user = preferences.getUser()
 
+        // Базовая проверка локальных данных
+        if (token.isEmpty() || user == null) {
+            return false
+        }
+
+        // Серверная проверка токена
+        return try {
+            val response = apiService.validateToken()
+
+            when {
+                response.isSuccessful -> {
+                    val authResponse = response.body()
+                    if (authResponse != null) {
+                        // Токен валиден, обновляем данные пользователя и токен
+                        preferences.saveToken(authResponse.token)
+                        preferences.saveUser(authResponse.user)
+                        true
+                    } else {
+                        false
+                    }
+                }
+                response.code() == 401 || response.code() == 403 -> {
+                    // Неавторизован - очищаем локальные данные
+                    preferences.clear()
+                    false
+                }
+                else -> {
+                    // Другие ошибки сервера - используем локальные данные
+                    true
+                }
+            }
+        } catch (e: Exception) {
+            // Сетевая ошибка - используем локальные данные (оффлайн режим)
+            true
+        }
+    }
     override suspend fun refreshToken(): Result<String> {
         // TODO: Implement token refresh
         return Result.failure(Exception("Not implemented"))
     }
+
 }

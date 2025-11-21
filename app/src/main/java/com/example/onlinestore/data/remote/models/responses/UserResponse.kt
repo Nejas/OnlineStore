@@ -11,7 +11,7 @@ data class UserResponse(
     @Json(name = "email") val email: String,
     @Json(name = "first_name") val firstName: String,
     @Json(name = "last_name") val lastName: String,
-    @Json(name = "middle_name") val middle_name: String?,
+    @Json(name = "middle_name") val middle_name: String? = null,
     @Json(name = "user_role") val userRole: String,
     @Json(name = "phone") val phone: String? = null,
     @Json(name = "is_active") val isActive: Boolean = true,

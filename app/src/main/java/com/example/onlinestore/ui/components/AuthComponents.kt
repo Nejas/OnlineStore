@@ -22,10 +22,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -54,12 +50,12 @@ fun AuthForm(
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 16.dp) // Уменьшили отступ
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
         content()
 
-        Spacer(modifier = Modifier.height(12.dp)) // Уменьшили отступ
+        Spacer(modifier = Modifier.height(8.dp)) // Уменьшили отступ
 
         // Показать ошибку
         error?.let { errorText ->
@@ -77,7 +73,7 @@ fun AuthForm(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(12.dp)) // Уменьшили отступ
+        Spacer(modifier = Modifier.height(8.dp)) // Уменьшили отступ
 
         TextButton(onClick = onAlternativeAction) {
             Text(alternativeActionText)
@@ -117,9 +113,10 @@ fun AuthTextField(
     isPassword: Boolean = false,
     enabled:Boolean = true) {
     OutlinedTextField(
+        singleLine = true,
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(label,color = MaterialTheme.colorScheme.onPrimary) },
         enabled = enabled,
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = modifier.fillMaxWidth()
@@ -140,8 +137,9 @@ fun PasswordTextField(
 
     OutlinedTextField(
         value = value,
+        singleLine = true,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(label, color = MaterialTheme.colorScheme.onPrimary) },
         enabled = enabled,
         visualTransformation = if (passwordVisible) {
             PasswordVisualTransformation()
@@ -161,6 +159,8 @@ fun PasswordTextField(
                 }
 
         },
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     )
 }
+
+

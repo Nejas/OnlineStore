@@ -20,6 +20,8 @@ interface StoreApiService {
     @POST("auth/register-simple")
     suspend fun register(@Body request: RegisterRequest): Response<LoginResponse>
 
+    @GET("auth/validate-token")
+    suspend fun validateToken(): Response<AuthApiResponse>
     // Products
     @GET("products")
     suspend fun getProducts(

@@ -14,7 +14,7 @@ data class ApiResponse<T>(
 
 
 @JsonClass(generateAdapter = true)
-data class LoginApiResponse(
+data class AuthApiResponse(
     @Json(name = "token") val token: String,
     @Json(name = "user") val user: UserResponse
 ) {
