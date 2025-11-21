@@ -10,6 +10,7 @@ interface IAuthRepository {
         password: String,
         firstName: String,
         lastName: String,
+        middleName:String?,
         phone: String?
     ): Result<AuthResponse>
     suspend fun logout()

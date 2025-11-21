@@ -11,6 +11,7 @@ sealed class AuthIntent {
         val password: String,
         val firstName: String,
         val lastName: String,
+        val middleName:String,
         val phone: String? = null
     ) : AuthIntent()
 

@@ -35,6 +35,7 @@ class AuthViewModel @Inject constructor(
                 intent.password,
                 intent.firstName,
                 intent.lastName,
+                intent.middleName,
                 intent.phone
             )
             is AuthIntent.UpdateEmail -> updateEmail(intent.email)
@@ -103,8 +104,12 @@ class AuthViewModel @Inject constructor(
         password: String,
         firstName: String,
         lastName: String,
+        middleName: String?,
         phone: String?
     ) {
+        println("🟡 VIEWMODEL: === REGISTER VIEWMODEL START ===")
+        println("🟡 VIEWMODEL: Data received - email: $email, name: $firstName $lastName")
+
         viewModelScope.launch {
             _state.value = _state.value.copy(
                 isLoading = true,
@@ -112,21 +117,28 @@ class AuthViewModel @Inject constructor(
             )
 
             try {
-                val result = registerUseCase(email, password, firstName, lastName, phone)
+                println("🟡 VIEWMODEL: Calling register useCase...")
+                val result = registerUseCase(email, password, firstName, lastName, middleName, phone)
+                println("🟡 VIEWMODEL: UseCase result - isSuccess: ${result.isSuccess}")
+
                 if (result.isSuccess) {
+                    println("🟢 VIEWMODEL: Register SUCCESS, emitting navigation effect")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         isLoggedIn = true
                     )
                     _effect.emit(AuthEffect.NavigationMain)
+                    println("🟢 VIEWMODEL: Navigation effect emitted")
                 } else {
                     val exception = result.exceptionOrNull()
+                    println("🔴 VIEWMODEL: Register failed: ${exception?.message}")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         error = exception?.message ?: "Ошибка регистрации"
                     )
                 }
             } catch (e: Exception) {
+                println("🔴 VIEWMODEL: Exception: ${e.message}")
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Неизвестная ошибка"

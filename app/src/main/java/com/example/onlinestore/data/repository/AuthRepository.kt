@@ -54,6 +54,7 @@ class AuthRepository @Inject constructor(
         password: String,
         firstName: String,
         lastName: String,
+        middleName:String?,
         phone: String?
     ): Result<AuthResponse> {
         return try {
@@ -62,6 +63,7 @@ class AuthRepository @Inject constructor(
                 password = password,
                 firstName = firstName,
                 lastName = lastName,
+                middleName = middleName,
                 phone = phone
             )
             val response = apiService.register(request)

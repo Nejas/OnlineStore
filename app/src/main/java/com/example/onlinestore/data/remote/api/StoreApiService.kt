@@ -17,9 +17,7 @@ interface StoreApiService {
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
     // Auth
 
-
-    // TODO: Add register endpoint when ready
-    @POST("auth/register")
+    @POST("auth/register-simple")
     suspend fun register(@Body request: RegisterRequest): Response<LoginResponse>
 
     // Products

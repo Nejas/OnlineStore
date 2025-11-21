@@ -6,6 +6,7 @@ data class User(
     val email: String,
     val firstName: String,
     val lastName: String,
+    val middleName: String? = null,
     val phone: String? = null,
     val role: String,
     val isActive: Boolean = true,
@@ -13,5 +14,5 @@ data class User(
     val addresses: List<String> = emptyList()
 ) {
     val fullName: String
-        get() = "$firstName $lastName"
+        get() = "$firstName $lastName $middleName"
 }

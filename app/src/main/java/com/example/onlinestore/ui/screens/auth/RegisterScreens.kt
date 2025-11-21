@@ -30,6 +30,7 @@ fun RegisterScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
+    var middleName by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
@@ -60,6 +61,7 @@ fun RegisterScreen(
                     password = password,
                     firstName = firstName,
                     lastName = lastName,
+                    middleName = middleName,
                     phone = phone.ifBlank { null }
                 )
             )
@@ -67,19 +69,22 @@ fun RegisterScreen(
         alternativeActionText = "Уже есть аккаунт? Войти",
         onAlternativeAction = onNavigateToLogin
     ) {
-        // Компактное расположение - уменьшаем все отступы
-        AuthTextField(
-            value = firstName,
-            onValueChange = { firstName = it },
-            label = "Имя"
-        )
-
-        Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
-
         AuthTextField(
             value = lastName,
             onValueChange = { lastName = it },
-            label = "Фамилия"
+            label = "Фамилия*"
+        )
+        Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
+        AuthTextField(
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = "Имя*"
+        )
+
+        AuthTextField(
+            value = middleName,
+            onValueChange = { middleName = it },
+            label = "Отчество"
         )
 
         Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
@@ -87,7 +92,7 @@ fun RegisterScreen(
         AuthTextField(
             value = email,
             onValueChange = { email = it },
-            label = "Email"
+            label = "Email*"
         )
 
         Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
@@ -95,7 +100,7 @@ fun RegisterScreen(
         AuthTextField(
             value = phone,
             onValueChange = { phone = it },
-            label = "Телефон"
+            label = "Телефон*"
         )
 
         Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
@@ -103,7 +108,7 @@ fun RegisterScreen(
         PasswordTextField(
             value = password,
             onValueChange = { password = it },
-            label = "Пароль",
+            label = "Пароль*",
             passwordVisible = passwordVisible,
             onPasswordVisible = {passwordVisible = !passwordVisible}
         )
@@ -111,9 +116,9 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
 
         PasswordTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = "Пароль",
+            value = confirmPassword,
+            onValueChange = { confirmPassword = it },
+            label = "Повторите пароль*",
             passwordVisible = confirmPasswordVisible,
             onPasswordVisible = {confirmPasswordVisible = !confirmPasswordVisible}
         )
