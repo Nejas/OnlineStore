@@ -1,7 +1,8 @@
 package com.example.onlinestore.ui.navigation
 
-enum class Graphes {
-    AUTH,
-    MAIN;
-    val route: String get() = name.lowercase() + "_graph"
+enum class Graphes(val route:String) {
+    AUTH("auth_graph"),
+    MAIN("main_graph"),
+    ROOT("root_graph"),
+    SPLASH("splash_graph")
 }

@@ -1,5 +1,5 @@
 // presentation/components/AuthForm.kt
-package com.example.onlinestore.presentation.components
+package com.example.onlinestore.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -141,7 +141,7 @@ fun PasswordTextField(
         onValueChange = onValueChange,
         label = { Text(label, color = MaterialTheme.colorScheme.onPrimary) },
         enabled = enabled,
-        visualTransformation = if (passwordVisible) {
+        visualTransformation = if (!passwordVisible) {
             PasswordVisualTransformation()
         } else {
             VisualTransformation.None

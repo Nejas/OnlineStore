@@ -19,7 +19,8 @@ class ProductRepository @Inject constructor(
 
     override suspend fun getProducts(page: Int, search: String?): Result<List<Product>> {
         return try {
-            val response = apiService.getProducts(page, 10, search)
+            // ✅ ПРАВИЛЬНО: только page и search
+            val response = apiService.getProducts(page, search)
             if (response.isSuccessful && response.body()?.success == true) {
                 val products = response.body()!!.data!!.products.map { it.toDomain() }
                 productDao.insertAll(products.map { it.toEntity() })

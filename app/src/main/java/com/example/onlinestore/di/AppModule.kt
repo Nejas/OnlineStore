@@ -1,4 +1,3 @@
-// di/AppModule.kt
 package com.example.onlinestore.di
 
 import android.content.Context
@@ -7,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.onlinestore.data.local.datastore.UserPreferences
 import com.example.onlinestore.data.local.datastore.UserPreferencesImpl
-
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

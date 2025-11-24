@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.onlinestore.presentation.components.AuthForm
-import com.example.onlinestore.presentation.components.AuthTextField
-import com.example.onlinestore.presentation.components.PasswordTextField
+import com.example.onlinestore.ui.components.AuthForm
+import com.example.onlinestore.ui.components.AuthTextField
+import com.example.onlinestore.ui.components.PasswordTextField
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthEffect
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthIntent
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel

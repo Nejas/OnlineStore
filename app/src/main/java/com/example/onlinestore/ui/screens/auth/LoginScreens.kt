@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.onlinestore.presentation.components.AuthForm
-import com.example.onlinestore.presentation.components.AuthTextField // ← ИСПРАВЛЕННЫЙ ИМПОРТ
-import com.example.onlinestore.presentation.components.PasswordTextField
+import com.example.onlinestore.ui.components.AuthForm
+import com.example.onlinestore.ui.components.AuthTextField
+import com.example.onlinestore.ui.components.PasswordTextField
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthEffect
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthIntent
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel

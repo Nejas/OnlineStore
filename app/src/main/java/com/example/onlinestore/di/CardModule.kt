@@ -12,18 +12,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
-import javax.inject.Singleton
 
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class RepositoryModule {
 
-    @Binds
-    abstract fun bindAuthRepository(repository: AuthRepository): IAuthRepository
-
-    @Binds
-    abstract fun bindCartRepository(repository: CartRepository): ICartRepository
-}
 
 @Module
 @InstallIn(ViewModelComponent::class)

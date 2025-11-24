@@ -1,7 +1,7 @@
 [versions]
 agp = "8.3.2"
-kotlin = "1.9.23"  # Обновлено до последней версии
-coreKtx = "1.13.0"  # Обновлено
+kotlin = "1.9.23"
+coreKtx = "1.13.0"
 junit = "4.13.2"
 junitVersion = "1.1.5"
 espressoCore = "3.5.1"
@@ -9,16 +9,17 @@ lifecycleRuntimeKtx = "2.7.0"
 activityCompose = "1.8.2"
 composeBom = "2023.08.00"
 retrofit = "2.9.0"
-okhttp = "4.12.0"  # Обновлено
-moshi = "1.15.1"  # Обновлено
-hilt = "2.51"  # ОБЯЗАТЕЛЬНО обновить до 2.51+
+okhttp = "4.12.0"
+moshi = "1.15.1"
+hilt = "2.51"
 coroutines = "1.7.3"
-room = "2.6.1"  # Обновлено
-firebaseFirestoreKtx = "24.10.0"  # Обновлено
+room = "2.6.1"
+firebaseFirestoreKtx = "24.10.0"
 datastore = "1.0.0"
-navigationCompose = "2.7.7"  # Обновлено
+navigationCompose = "2.7.7"
 hiltNavigationCompose = "1.1.0"
-ksp = "1.9.23-1.0.20"  # Обновлено в соответствии с Kotlin
+ksp = "1.9.23-1.0.20"
+coil = "2.4.0"
 
 [libraries]
 # AndroidX
@@ -70,7 +71,10 @@ firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-fires
 # DataStore
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 datastore-core = { module = "androidx.datastore:datastore-core", version.ref = "datastore" }
-
+#Coil
+coil = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-gif = { group = "io.coil-kt", name = "coil-gif", version.ref = "coil" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

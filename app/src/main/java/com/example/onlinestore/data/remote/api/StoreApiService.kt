@@ -26,7 +26,6 @@ interface StoreApiService {
     @GET("products")
     suspend fun getProducts(
         @Query("page") page: Int = 1,
-        @Query("limit") limit: Int = 10,
         @Query("search") search: String? = null
     ): Response<ApiResponse<ProductsResponse>>
 
