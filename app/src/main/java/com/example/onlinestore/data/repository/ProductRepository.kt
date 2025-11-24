@@ -1,3 +1,4 @@
+// 📁 data/repository/ProductRepository.kt
 package com.example.onlinestore.data.repository
 
 import com.example.onlinestore.data.local.database.dao.FavoritesDao
@@ -19,25 +20,41 @@ class ProductRepository @Inject constructor(
 
     override suspend fun getProducts(page: Int, search: String?): Result<List<Product>> {
         return try {
-            // ✅ ПРАВИЛЬНО: только page и search
+            println("🔄 Repository: Getting products, page=$page, search=$search")
             val response = apiService.getProducts(page, search)
-            if (response.isSuccessful && response.body()?.success == true) {
-                val products = response.body()!!.data!!.products.map { it.toDomain() }
-                productDao.insertAll(products.map { it.toEntity() })
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                println("✅ Repository: Response successful, products count=${body?.products?.size}")
+
+                val products = body?.products?.map { it.toDomain() } ?: emptyList()
+                println("📊 Repository: Mapped ${products.size} products")
+
+                // Сохраняем в кэш если есть продукты
+                if (products.isNotEmpty()) {
+                    productDao.insertAll(products.map { it.toEntity() })
+                }
+
                 Result.success(products)
             } else {
+                println("❌ Repository: Response not successful, code=${response.code()}, message=${response.message()}")
                 // Пробуем получить из кэша
                 val cached = productDao.getAll().map { it.toDomain() }
                 if (cached.isNotEmpty()) {
+                    println("💾 Repository: Using cached data, ${cached.size} products")
                     Result.success(cached)
                 } else {
-                    Result.failure(Exception(response.body()?.error ?: "Network error"))
+                    val errorMsg = "Network error: ${response.code()} ${response.message()}"
+                    println("❌ Repository: $errorMsg")
+                    Result.failure(Exception(errorMsg))
                 }
             }
         } catch (e: Exception) {
+            println("❌ Repository: Exception: ${e.message}")
             // Fallback to cache
             val cached = productDao.getAll().map { it.toDomain() }
             if (cached.isNotEmpty()) {
+                println("💾 Repository: Fallback to cache, ${cached.size} products")
                 Result.success(cached)
             } else {
                 Result.failure(e)
@@ -48,11 +65,15 @@ class ProductRepository @Inject constructor(
     override suspend fun getProductDetail(productId: String): Result<Product> {
         return try {
             val response = apiService.getProductDetail(productId)
-            if (response.isSuccessful && response.body()?.success == true) {
-                val product = response.body()!!.data!!.toDomain()
-                Result.success(product)
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    Result.success(body.toDomain())
+                } else {
+                    Result.failure(Exception("Product not found in response"))
+                }
             } else {
-                Result.failure(Exception(response.body()?.error ?: "Product not found"))
+                Result.failure(Exception("Product not found: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -92,7 +113,6 @@ class ProductRepository @Inject constructor(
     }
 
     override suspend fun getProductsByCategory(categoryId: String): Result<List<Product>> {
-        // Note: You might need to add this endpoint to your API
         return getProducts()
     }
 

@@ -1,5 +1,6 @@
 package com.example.onlinestore.di
 
+import com.example.onlinestore.data.config.AppConfig
 import com.example.onlinestore.data.local.datastore.UserPreferences
 import com.example.onlinestore.data.remote.api.AuthInterceptor
 import com.example.onlinestore.data.remote.api.StoreApiService
@@ -18,7 +19,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "http://192.168.31.178:3000/"
+    private const val BASE_URL = AppConfig.BASE_URL
 
     @Provides
     @Singleton

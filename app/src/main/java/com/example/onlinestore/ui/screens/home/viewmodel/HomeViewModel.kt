@@ -1,0 +1,109 @@
+// 📁 ui/screens/home/viewmodel/HomeViewModel.kt
+package com.example.onlinestore.ui.screens.home.viewmodel
+
+import androidx.lifecycle.viewModelScope
+import com.example.onlinestore.domain.usecases.cart.AddToCartUseCase
+import com.example.onlinestore.domain.usecases.products.ProductUseCases
+import com.example.onlinestore.ui.mvi.BaseViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val getProducts: ProductUseCases.GetProducts,
+    private val searchProducts: ProductUseCases.SearchProducts,
+    private val addToCart: AddToCartUseCase
+) : BaseViewModel<HomeIntent, HomeState, HomeEffect>() {
+
+    override fun createInitialState(): HomeState = HomeState()
+
+    override fun handleIntent(intent: HomeIntent) {
+        when (intent) {
+            is HomeIntent.LoadInitialData -> loadInitialData()
+            is HomeIntent.Retry -> loadInitialData()
+            is HomeIntent.SearchQueryChanged -> updateSearchQuery(intent.query)
+            is HomeIntent.ProductClicked -> navigateToProductDetail(intent.productId)
+            is HomeIntent.AddToCart -> addProductToCart(intent.productId)
+            is HomeIntent.ToggleFavorite -> toggleProductFavorite(intent.productId)
+        }
+    }
+
+    private fun loadInitialData() {
+        viewModelScope.launch {
+            setState { copy(isLoading = true, error = null) }
+
+            getProducts(page = 1, search = null).onSuccess { products ->
+                setState {
+                    copy(
+                        products = products,
+                        isLoading = false,
+                        error = if (products.isEmpty()) "Товары не найдены" else null
+                    )
+                }
+            }.onFailure { error ->
+                setState {
+                    copy(
+                        error = error.message ?: "Ошибка загрузки товаров",
+                        isLoading = false
+                    )
+                }
+                setEffect { HomeEffect.ShowError("Не удалось загрузить товары") }
+            }
+        }
+    }
+
+    private fun updateSearchQuery(query: String) {
+        setState { copy(searchQuery = query) }
+
+        if (query.length > 2) {
+            performSearch(query)
+        } else if (query.isEmpty()) {
+            loadInitialData()
+        }
+    }
+
+    private fun performSearch(query: String) {
+        viewModelScope.launch {
+            setState { copy(isLoading = true) }
+
+            searchProducts(query).onSuccess { products ->
+                setState {
+                    copy(
+                        products = products,
+                        isLoading = false,
+                        error = if (products.isEmpty()) "По запросу \"$query\" ничего не найдено" else null
+                    )
+                }
+            }.onFailure { error ->
+                setState {
+                    copy(
+                        error = error.message ?: "Ошибка поиска",
+                        isLoading = false
+                    )
+                }
+                setEffect { HomeEffect.ShowError("Не удалось выполнить поиск") }
+            }
+        }
+    }
+
+    private fun addProductToCart(productId: String) {
+        viewModelScope.launch {
+            addToCart(productId).onSuccess {
+                val productName = state.value.products.find { it.id == productId }?.name ?: "Товар"
+                setEffect { HomeEffect.ShowMessage("$productName добавлен в корзину") }
+            }.onFailure { error ->
+                setEffect { HomeEffect.ShowError("Не удалось добавить товар в корзину") }
+            }
+        }
+    }
+
+    private fun toggleProductFavorite(productId: String) {
+        // Заглушка для избранного
+        setEffect { HomeEffect.ShowMessage("Функция 'Избранное' скоро будет доступна!") }
+    }
+
+    private fun navigateToProductDetail(productId: String) {
+        setEffect { HomeEffect.NavigateToProductDetail(productId) }
+    }
+}

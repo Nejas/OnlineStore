@@ -1,8 +1,11 @@
+// 📁 data/remote/models/responses/ProductResponse.kt
 package com.example.onlinestore.data.remote.models.responses
+
 import com.example.onlinestore.domain.models.Product
 import com.example.onlinestore.domain.models.ProductVariant
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
+import com.example.onlinestore.data.config.AppConfig
 
 @JsonClass(generateAdapter = true)
 data class ProductResponse(
@@ -30,7 +33,7 @@ data class ProductResponse(
             price = basePrice,
             oldPrice = oldPrice,
             description = description ?: "",
-            imageUrl = mainImageUrl ?: "",
+            imageUrl = buildFullImageUrl(mainImageUrl), // 🔥 Просто вызываем функцию
             category = categoryName ?: "",
             brand = brandName ?: "",
             stock = totalStock,
@@ -39,6 +42,27 @@ data class ProductResponse(
             variants = variants.map { it.toDomain() },
             tags = tags ?: emptyList()
         )
+    }
+
+    // 🔥 Добавляем функцию прямо здесь
+    private fun buildFullImageUrl(imagePath: String?): String {
+        if (imagePath.isNullOrEmpty()) {
+            return "https://via.placeholder.com/150"
+        }
+
+        // Если путь уже полный URL, возвращаем как есть
+        if (imagePath.startsWith("http")) {
+            return imagePath
+        }
+
+        // Базовый URL - можно вынести в константу или получать из BuildConfig
+        val baseUrl = AppConfig.BASE_URL
+
+        return if (imagePath.startsWith("/")) {
+            "$baseUrl$imagePath"
+        } else {
+            "$baseUrl/$imagePath"
+        }
     }
 }
 

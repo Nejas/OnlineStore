@@ -22,6 +22,8 @@ import com.example.onlinestore.ui.screens.auth.RegisterScreen
 import com.example.onlinestore.ui.screens.auth.SplashScreen
 import com.example.onlinestore.ui.screens.cart.CartScreen
 import com.example.onlinestore.ui.screens.catalog.CatalogScreen
+import com.example.onlinestore.ui.screens.home.HomeScreen
+import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
 import com.example.onlinestore.ui.screens.profile.ProfileScreen
 
 fun NavGraphBuilder.authGraph(
@@ -64,14 +66,15 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
         startDestination = Destination.Home.route,
         route = Graphes.MAIN.route
     ) {
-        // Основные табы (с BottomBar)
         composable(Destination.Home.route) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Home Screen - TODO: Implement")
-            }
+            val homeViewModel: HomeViewModel = hiltViewModel()
+            HomeScreen(
+                viewModel = homeViewModel,
+                onProductClick = { productId ->
+                    navController.navigate(Destination.ProductDetail.createRoute(productId))
+                },
+                modifier = Modifier.fillMaxSize()
+            )
         }
 
         composable(Destination.Catalog.route) {
@@ -179,242 +182,3 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
             mainGraph(navController)
         }
     }
-    /*// Детальные экраны (показываются без BottomBar)
-    composable(Destination.ProductDetail.route) { backStackEntry ->
-        val productId = backStackEntry.arguments?.getString("productId")
-        ProductDetailScreen(
-            modifier = modifier,
-            productId = productId ?: "",
-            onBackClick = { navController.popBackStack() }
-        )
-    }
-
-    composable(Destination.Checkout.route) {
-        CheckoutScreen(
-            modifier = modifier,
-            onBackClick = { navController.popBackStack() },
-            onOrderComplete = {
-                navController.navigate(Destination.Cart.route) {
-                    popUpTo(Destination.Cart.route) { inclusive = true }
-                }
-            }
-        )
-    }
-
-    composable(Destination.EditProfile.route) {
-        EditProfileScreen(
-            modifier = modifier,
-            onBackClick = { navController.popBackStack() },
-            onSaveClick = { navController.popBackStack() }
-        )
-    }
-
-    composable(Destination.Orders.route) {
-        OrdersScreen(
-            modifier = modifier,
-            onBackClick = { navController.popBackStack() },
-            onOrderClick = { orderId ->
-                navController.navigate(Destination.OrderDetail.createRoute(orderId))
-            }
-        )
-    }
-
-    composable(Destination.Favorites.route) {
-        FavoritesScreen(
-            modifier = modifier,
-            onBackClick = { navController.popBackStack() },
-            onProductClick = { productId ->
-                navController.navigate(Destination.ProductDetail.createRoute(productId))
-            }
-        )
-    }
-
-    composable(Destination.Addresses.route) {
-        AddressesScreen(
-            modifier = modifier,
-            onBackClick = { navController.popBackStack() }
-        )
-    }
-
-    composable(Destination.OrderDetail.route) { backStackEntry ->
-        val orderId = backStackEntry.arguments?.getString("orderId")
-        OrderDetailScreen(
-            modifier = modifier,
-            orderId = orderId ?: "",
-            onBackClick = { navController.popBackStack() }
-        )
-    }
-}*/
-/*fun NavGraphBuilder.mainGraph(navController: NavHostController) {
-    navigation(
-        startDestination = "main_screen",
-        route = Graphes.MAIN.route
-    ) {
-        // Главный экран с BottomNavigation
-        composable("main_screen") {
-            MainScreen(navController = navController)
-        }
-
-        // Product Detail Screen
-        composable(
-            route = Destination.ProductDetail.route,
-            arguments = listOf(navArgument("productId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            ProductDetailPlaceholder(
-                productId = productId,
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-
-        // Category Screen
-        composable(
-            route = Destination.Category.route,
-            arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
-            CategoryPlaceholder(
-                categoryId = categoryId,
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-
-        // Search Screen
-        composable(Destination.Search.route) {
-            SearchPlaceholder(
-                onBackClick = { navController.popBackStack() },
-                {}
-            )
-        }
-
-        // Checkout Screen
-        composable(Destination.Checkout.route) {
-            CheckoutPlaceholder(
-                onBackClick = { navController.popBackStack() },
-                {}
-            )
-        }
-
-        // Edit Profile Screen
-        composable(Destination.EditProfile.route) {
-            EditProfilePlaceholder(
-                onBackClick = { navController.popBackStack() },
-                {}
-            )
-        }
-
-        // Orders Screen
-        composable(Destination.Orders.route) {
-            OrdersPlaceholder(
-                onBackClick = { navController.popBackStack() },
-                {}
-            )
-        }
-
-        // Order Detail Screen
-        composable(
-            route = Destination.OrderDetail.route,
-            arguments = listOf(navArgument("orderId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val orderId = backStackEntry.arguments?.getString("orderId") ?: ""
-            OrderDetailPlaceholder(
-                orderId = orderId,
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-
-        // Favorites Screen
-        composable(Destination.Favorites.route) {
-            FavoritesPlaceholder(
-                onBackClick = { navController.popBackStack() },
-                {}
-            )
-        }
-
-        // Addresses Screen
-        composable(Destination.Addresses.route) {
-            AddressesPlaceholder(
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-
-        // Settings Screen
-        composable(Destination.Settings.route) {
-            SettingsPlaceholder(
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-    }
-}
-
-// Временные placeholder-экраны (удалите после реализации реальных экранов)
-
-@Composable
-fun ProductDetailPlaceholder(productId: String, onBackClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Product Detail: $productId")
-    }
-}
-
-@Composable
-fun CategoryPlaceholder(categoryId: String, onBackClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Category: $categoryId")
-    }
-}
-
-@Composable
-fun SearchPlaceholder(onBackClick: () -> Unit, onProductClick: (String) -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Search Screen")
-    }
-}
-
-@Composable
-fun CheckoutPlaceholder(onBackClick: () -> Unit, onOrderComplete: (String) -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Checkout Screen")
-    }
-}
-
-@Composable
-fun EditProfilePlaceholder(onBackClick: () -> Unit, onSaveSuccess: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Edit Profile")
-    }
-}
-
-@Composable
-fun OrdersPlaceholder(onBackClick: () -> Unit, onOrderClick: (String) -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Orders Screen")
-    }
-}
-
-@Composable
-fun OrderDetailPlaceholder(orderId: String, onBackClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Order Detail: $orderId")
-    }
-}
-
-@Composable
-fun FavoritesPlaceholder(onBackClick: () -> Unit, onProductClick: (String) -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Favorites Screen")
-    }
-}
-
-@Composable
-fun AddressesPlaceholder(onBackClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Addresses Screen")
-    }
-}
-
-@Composable
-fun SettingsPlaceholder(onBackClick: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Settings Screen")
-    }
-}*/

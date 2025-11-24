@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.example.onlinestore.ui.components.data.BottomNavItem
 import com.example.onlinestore.ui.navigation.Graphes
 
 @Composable

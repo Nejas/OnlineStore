@@ -1,4 +1,4 @@
-package com.example.onlinestore.ui.components
+package com.example.onlinestore.ui.components.data
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle

@@ -30,17 +30,16 @@ class CartRepository @Inject constructor(
             // Получаем информацию о продукте из API
             val productResponse = apiService.getProductDetail(productId)
 
-            if (!productResponse.isSuccessful || productResponse.body()?.success != true) {
-                return Result.failure(Exception("Не удалось получить информацию о товаре"))
+            if (!productResponse.isSuccessful) {
+                return Result.failure(Exception("Не удалось получить информацию о товаре: ${productResponse.code()}"))
             }
 
-            val apiResponse = productResponse.body()!!
-            val productData = apiResponse.data
-            if (productData == null) {
+            val productDto = productResponse.body()
+            if (productDto == null) {
                 return Result.failure(Exception("Товар не найден"))
             }
 
-            val product = productData.toDomain()
+            val product = productDto.toDomain()
             val selectedVariant = product.variants.find { it.id == variantId }
 
             // Проверяем доступность товара
