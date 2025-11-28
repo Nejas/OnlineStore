@@ -16,7 +16,6 @@ class ProductUseCases @Inject constructor(
             return repository.getProducts(page, search)
         }
     }
-
     // GetCategories UseCase
     class GetCategories @Inject constructor(
         private val repository: IProductRepository

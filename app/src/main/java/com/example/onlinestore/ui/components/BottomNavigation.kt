@@ -17,11 +17,11 @@ import com.example.onlinestore.ui.navigation.Graphes
 @Composable
 fun BottomNavigationBar(
     navController: NavController,
-    currentRoute: String?
+    currentRoute: String?,
+    modifier: Modifier = Modifier
 ) {
     NavigationBar(
-        modifier = Modifier.fillMaxWidth()
-            .height(90.dp)
+        modifier = modifier.fillMaxWidth()
     ) {
         BottomNavItem.items.forEach { item ->
             NavigationBarItem(
@@ -35,7 +35,6 @@ fun BottomNavigationBar(
                 onClick = {
                     if (currentRoute != item.route) {
                         navController.navigate(item.route) {
-                            // Очищаем стек до корня main графа
                             popUpTo(Graphes.MAIN.route) {
                                 saveState = true
                             }

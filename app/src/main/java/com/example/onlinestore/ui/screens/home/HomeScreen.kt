@@ -27,14 +27,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.onlinestore.ui.components.products.ProductCard
+import com.example.onlinestore.domain.models.Product
+import com.example.onlinestore.domain.models.ProductVariant
+import com.example.onlinestore.ui.components.ProductCard
 import com.example.onlinestore.ui.components.SearchBar
 import com.example.onlinestore.ui.navigation.ErrorState
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeEffect
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeIntent
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
+import com.example.onlinestore.ui.theme.OnlineStoreTheme
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,17 +72,10 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.handleIntent(HomeIntent.LoadInitialData)
     }
-
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        modifier = modifier
-    ) { paddingValues ->
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
-                .padding(paddingValues)
         ) {
-            // Строка поиска
             SearchBar(
                 query = state.searchQuery,
                 onQueryChange = { query ->
@@ -86,7 +84,6 @@ fun HomeScreen(
                 onSearch = { query ->
                     viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
                 },
-                modifier = Modifier.statusBarsPadding()
             )
 
             // Основной контент
@@ -128,7 +125,7 @@ fun HomeScreen(
                             },
                             modifier = Modifier.fillMaxSize()
                         )
-                    }
+
                 }
             }
         }
@@ -141,10 +138,11 @@ private fun ProductsGrid(
     onProductClick: (String) -> Unit,
     onAddToCart: (String) -> Unit,
     onFavoriteClick: (String) -> Unit,
+    columnsCount:Int = 2,
     modifier: Modifier = Modifier
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = GridCells.Fixed(columnsCount),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),

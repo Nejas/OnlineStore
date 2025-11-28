@@ -1,23 +1,22 @@
 
 package com.example.onlinestore.ui.navigation
 
-sealed class Destination(val route: String) {
-    // Main Tabs (with BottomBar)
-    object Home : Destination("home")
-    object Catalog : Destination("catalog")
-    object Cart : Destination("cart")
-    object Profile : Destination("profile")
+sealed class Destination(val route: String, val title: String?, val visibleBottomBar:Boolean = true) {
+
+    object Home : Destination("home", "Витирина")
+
+    object Catalog : Destination("catalog","Каталог")
+    object Cart : Destination("cart", "Корзина")
+    object Profile : Destination("profile", "Профиль")
 
     // Detail Screens (without BottomBar)
-    object ProductDetail : Destination("product/{productId}") {
+    object ProductDetail : Destination("product/{productId}", "Товар") {
         fun createRoute(productId: String) = "product/$productId"
     }
-    object Checkout : Destination("checkout")
-    object EditProfile : Destination("edit_profile")
-    object Orders : Destination("orders")
-    object Favorites : Destination("favorites")
-
+    object EditProfile : Destination("edit_profile", "Редактировать профиль")
+    object Orders : Destination("orders", "Заказы")
+    object Favorites : Destination("favorites", "Избранное")
     // Auth
-    object Login : Destination("login")
-    object Register : Destination("register")
+    object Login : Destination("login", "Вход", false)
+    object Register : Destination("register", "Регистрация", false)
 }

@@ -1,12 +1,15 @@
+// 📁 di/RepositoryModule.kt
 package com.example.onlinestore.di
 
 import com.example.onlinestore.data.repository.AuthRepository
 import com.example.onlinestore.data.repository.CartRepository
 import com.example.onlinestore.data.repository.ProductRepository
+import com.example.onlinestore.data.repository.UserRepository
 import com.example.onlinestore.domain.repository.IAuthRepository
 import com.example.onlinestore.domain.repository.ICartRepository
 import com.example.onlinestore.domain.repository.IProductRepository
-import com.example.onlinestore.domain.usecases.products.ProductUseCases
+import com.example.onlinestore.domain.repository.IUserRepository
+import com.example.onlinestore.domain.usecases.user.ProfileUseCases
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -25,5 +28,14 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindProductRepository(repository: ProductRepository): IProductRepository
-}
 
+    @Binds
+    abstract fun bindUserRepository(repository: UserRepository): IUserRepository
+
+    companion object {
+        @Provides
+        fun provideProfileUseCases(repository: IUserRepository): ProfileUseCases {
+            return ProfileUseCases(repository)
+        }
+    }
+}

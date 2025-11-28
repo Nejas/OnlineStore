@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.onlinestore.ui.components.AuthForm
 import com.example.onlinestore.ui.components.AuthTextField
 import com.example.onlinestore.ui.components.PasswordTextField
@@ -20,7 +20,7 @@ import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel
 
 @Composable
 fun RegisterScreen(
-    viewModel: AuthViewModel = viewModel(),
+    viewModel: AuthViewModel = hiltViewModel(),
     onNavigateToLogin: () -> Unit,
     onNavigateToMain: () -> Unit,
     modifier: Modifier = Modifier

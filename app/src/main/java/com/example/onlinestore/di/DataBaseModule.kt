@@ -6,6 +6,7 @@ import com.example.onlinestore.data.local.database.AppDatabase
 import com.example.onlinestore.data.local.database.dao.CartDao
 import com.example.onlinestore.data.local.database.dao.FavoritesDao
 import com.example.onlinestore.data.local.database.dao.ProductDao
+import com.example.onlinestore.data.local.database.dao.UserDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,5 +45,11 @@ object DataBaseModule {
     @Singleton
     fun provideCartDao(database: AppDatabase): CartDao {
         return database.cartDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserDao(database: AppDatabase): UserDao {
+        return database.userDao()
     }
 }

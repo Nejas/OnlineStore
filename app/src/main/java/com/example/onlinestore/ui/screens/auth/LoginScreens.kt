@@ -1,4 +1,4 @@
-package com.example.onlinestore.presentation.screens.auth.ui
+package com.example.onlinestore.ui.screens.auth
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.onlinestore.ui.components.AuthForm
 import com.example.onlinestore.ui.components.AuthTextField
 import com.example.onlinestore.ui.components.PasswordTextField

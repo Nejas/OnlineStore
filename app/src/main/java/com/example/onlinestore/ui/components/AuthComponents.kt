@@ -43,7 +43,7 @@ fun AuthForm(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -54,9 +54,6 @@ fun AuthForm(
         )
 
         content()
-
-        Spacer(modifier = Modifier.height(8.dp)) // Уменьшили отступ
-
         // Показать ошибку
         error?.let { errorText ->
             Text(
@@ -65,7 +62,7 @@ fun AuthForm(
                 modifier = Modifier.padding(bottom = 12.dp) // Уменьшили отступ
             )
         }
-
+        Spacer(modifier = Modifier.height(6.dp)) // Уменьшили отступ
         SubmitButton(
             text = submitButtonText,
             isLoading = isLoading,
@@ -73,7 +70,7 @@ fun AuthForm(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp)) // Уменьшили отступ
+        Spacer(modifier = Modifier.height(4.dp)) // Уменьшили отступ
 
         TextButton(onClick = onAlternativeAction) {
             Text(alternativeActionText)

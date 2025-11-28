@@ -1,5 +1,5 @@
 // 📁 ui/components/products/ProductCard.kt
-package com.example.onlinestore.ui.components.products
+package com.example.onlinestore.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.ShoppingCart
+
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,8 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -49,14 +53,13 @@ fun ProductCard(
     onAddToCart: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // Локальное состояние для избранного (заглушка)
     val isFavorite = remember { mutableStateOf(false) }
 
     Card(
         onClick = { onProductClick(product.id) },
         modifier = modifier
             .width(160.dp)
-            .height(240.dp),
+            .height(270.dp),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
@@ -66,12 +69,11 @@ fun ProductCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp)
         ) {
             // Верхняя часть - изображение и кнопка избранного
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .height(150.dp)
                     .fillMaxWidth()
             ) {
                 // Изображение товара
@@ -95,6 +97,7 @@ fun ProductCard(
                                 shape = RoundedCornerShape(4.dp)
                             )
                             .padding(horizontal = 6.dp, vertical = 2.dp)
+
                     ) {
                         Text(
                             text = "-$discount%",
@@ -129,47 +132,45 @@ fun ProductCard(
                     }
                 }
             }
+            Column(modifier
+                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .fillMaxSize()) {
 
-            Spacer(modifier = Modifier.height(8.dp))
+                // Название товара
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                // Бренд
+                Text(
+                    text = product.brand,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().height(16.dp)
+                )
 
-            // Название товара
-            Text(
-                text = product.name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
-            )
+                // Цена
+                PriceSection(
+                    price = product.price,
+                    oldPrice = product.oldPrice,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .paddingFromBaseline(top=8.dp)
+                )
 
-            Spacer(modifier = Modifier.height(4.dp))
 
-            // Бренд
-            Text(
-                text = product.brand,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Цена
-            PriceSection(
-                price = product.price,
-                oldPrice = product.oldPrice,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Кнопка добавления в корзину
-            AddToCartButton(
-                onClick = { onAddToCart(product.id) },
-                modifier = Modifier.fillMaxWidth()
-            )
+                // Кнопка добавления в корзину
+                AddToCartButton(
+                    onClick = { onAddToCart(product.id) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -196,7 +197,7 @@ private fun PriceSection(
         Text(
             text = "${price.toInt()} ₽",
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
     }
@@ -235,3 +236,8 @@ private fun AddToCartButton(
         }
     }
 }
+val product: Product = Product("1","","",123.0,null,"","","Обувь","adidas")
+@Preview(showBackground = true)
+@Composable
+fun Cart()
+{ProductCard(product,{})}

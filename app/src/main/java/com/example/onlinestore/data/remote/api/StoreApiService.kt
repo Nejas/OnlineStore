@@ -57,13 +57,13 @@
 
         // User
         @GET("users/{id}")
-        suspend fun getUserProfile(@Path("id") userId: String): Response<ApiResponse<UserResponse>>
+        suspend fun getUserProfile(@Path("id") userId: String): Response<UserWrapper>
 
         @PUT("users/{id}")
         suspend fun updateUserProfile(
             @Path("id") userId: String,
             @Body request: UpdateUserRequest
-        ): Response<ApiResponse<UserResponse>>
+        ): Response<UserWrapper>
 
         // Customer orders
         @GET("users/{id}/orders")
