@@ -1,15 +1,14 @@
-// 📁 ui/navigation/NavGraph.kt
 package com.example.onlinestore.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.navigation.navigation
-import com.example.onlinestore.presentation.screens.cart.viewmodel.CartViewModel
 import com.example.onlinestore.ui.screens.auth.LoginScreen
 import com.example.onlinestore.ui.screens.auth.RegisterScreen
 import com.example.onlinestore.ui.screens.auth.SplashScreen
@@ -18,6 +17,7 @@ import com.example.onlinestore.ui.screens.cart.CartScreen
 import com.example.onlinestore.ui.screens.catalog.CatalogScreen
 import com.example.onlinestore.ui.screens.home.HomeScreen
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
+import com.example.onlinestore.ui.screens.product_detail.ProductDetailScreen
 import com.example.onlinestore.ui.screens.profile.ProfileScreen
 import com.example.onlinestore.ui.screens.profile.edit.EditProfileScreen
 import com.example.onlinestore.ui.screens.profile.viewmodel.ProfileViewModel
@@ -70,13 +70,13 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
                 onProductClick = { productId ->
                     navController.navigate(Destination.ProductDetail.createRoute(productId))
                 },
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
 
         composable(Destination.Catalog.route) {
             CatalogScreen(
-                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 onProductClick = { productId ->
                     navController.navigate(Destination.ProductDetail.createRoute(productId))
                 }
@@ -84,9 +84,9 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
         }
 
         composable(Destination.Cart.route) {
-            val cartViewModel: CartViewModel = hiltViewModel()
+            //val cartViewModel: CartViewModel = hiltViewModel()
             CartScreen(
-                viewModel = cartViewModel,
+                //viewModel = cartViewModel,
                 modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 onCheckoutClick = {
                     //navController.navigate(Destination.Checkout.route)
@@ -158,16 +158,16 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
         composable(
             route = Destination.ProductDetail.route,
             arguments = listOf(
-                androidx.navigation.navArgument("productId") {
-                    type = androidx.navigation.NavType.StringType
+                navArgument("productId") {
+                    type = NavType.StringType
                 }
             )
         ) { backStackEntry ->
             val productId = backStackEntry.arguments?.getString("productId") ?: ""
-            // TODO: Реализовать ProductDetailScreen
-            androidx.compose.material3.Text(
-                "Детали продукта: $productId",
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+
+            ProductDetailScreen(
+                onBackClick = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
             )
         }
 

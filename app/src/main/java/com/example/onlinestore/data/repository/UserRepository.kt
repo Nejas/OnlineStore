@@ -1,4 +1,3 @@
-// 📁 data/repository/UserRepository.kt
 package com.example.onlinestore.data.repository
 
 import com.example.onlinestore.data.local.database.dao.UserDao

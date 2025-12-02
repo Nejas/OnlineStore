@@ -1,4 +1,3 @@
-// 📁 ui/screens/home/viewmodel/HomeIntent.kt
 package com.example.onlinestore.ui.screens.home.viewmodel
 
 import com.example.onlinestore.ui.mvi.BaseIntent

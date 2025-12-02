@@ -26,7 +26,8 @@ fun ProfileMenu(
     onFavoritesClick: () -> Unit,
     onAddressesClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onLogoutClick: () -> Unit
+    onLogoutClick: () -> Unit,
+    modifier: Modifier,
 ) {
     val profileItems = listOf(
         ProfileMenuItem("Редактировать профиль", onEditProfileClick),
@@ -38,7 +39,7 @@ fun ProfileMenu(
     )
 
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(12.dp),
         color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f),

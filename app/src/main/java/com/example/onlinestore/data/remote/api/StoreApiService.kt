@@ -31,7 +31,7 @@
 
         @GET("products/{id}")
         suspend fun getProductDetail(@Path("id") productId: String
-        ): Response<ProductResponse>
+        ): Response<ProductDetailResponse>
 
         // Categories
         @GET("categories")

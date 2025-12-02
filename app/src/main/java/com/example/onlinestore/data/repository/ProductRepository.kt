@@ -1,4 +1,3 @@
-// 📁 data/repository/ProductRepository.kt
 package com.example.onlinestore.data.repository
 
 import com.example.onlinestore.data.local.database.dao.FavoritesDao
@@ -68,7 +67,7 @@ class ProductRepository @Inject constructor(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body.toDomain())
+                    Result.success(body.product.toDomain())
                 } else {
                     Result.failure(Exception("Product not found in response"))
                 }

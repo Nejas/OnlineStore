@@ -12,8 +12,8 @@ data class ProductResponse(
     @Json(name = "product_id") val productId: String,
     @Json(name = "sku") val sku: String,
     @Json(name = "name") val name: String,
-    @Json(name = "base_price") val basePrice: Double,
-    @Json(name = "old_price") val oldPrice: Double? = null,
+    @Json(name = "base_price") val basePrice: String,
+    @Json(name = "old_price") val oldPrice: String? = null,
     @Json(name = "description") val description: String? = null,
     @Json(name = "short_description") val shortDescription: String? = null,
     @Json(name = "main_image_url") val mainImageUrl: String? = null,
@@ -30,10 +30,10 @@ data class ProductResponse(
             id = productId,
             sku = sku,
             name = name,
-            price = basePrice,
-            oldPrice = oldPrice,
+            price = basePrice.toDoubleOrNull()?:0.0,
+            oldPrice = oldPrice?.toDoubleOrNull(),
             description = description ?: "",
-            imageUrl = buildFullImageUrl(mainImageUrl), // 🔥 Просто вызываем функцию
+            imageUrl = buildFullImageUrl(mainImageUrl),
             category = categoryName ?: "",
             brand = brandName ?: "",
             stock = totalStock,
@@ -44,7 +44,6 @@ data class ProductResponse(
         )
     }
 
-    // 🔥 Добавляем функцию прямо здесь
     private fun buildFullImageUrl(imagePath: String?): String {
         if (imagePath.isNullOrEmpty()) {
             return "https://via.placeholder.com/150"

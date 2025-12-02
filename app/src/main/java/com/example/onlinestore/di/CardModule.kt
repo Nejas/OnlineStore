@@ -1,3 +1,4 @@
+/*
 package com.example.onlinestore.di
 
 import com.example.onlinestore.data.repository.AuthRepository
@@ -65,4 +66,4 @@ object UseCasesModule {
     fun provideGetCartItemsCountUseCase(repository: ICartRepository): GetCartItemsCountUseCase {
         return GetCartItemsCountUseCase(repository)
     }
-}
+}*/

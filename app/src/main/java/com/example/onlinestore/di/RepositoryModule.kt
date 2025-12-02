@@ -1,4 +1,3 @@
-// 📁 di/RepositoryModule.kt
 package com.example.onlinestore.di
 
 import com.example.onlinestore.data.repository.AuthRepository

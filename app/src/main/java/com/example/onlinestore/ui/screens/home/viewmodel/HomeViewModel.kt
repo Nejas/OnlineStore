@@ -2,7 +2,7 @@
 package com.example.onlinestore.ui.screens.home.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.example.onlinestore.domain.usecases.cart.AddToCartUseCase
+import com.example.onlinestore.domain.usecases.cart.CartUseCases
 import com.example.onlinestore.domain.usecases.products.ProductUseCases
 import com.example.onlinestore.ui.mvi.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,7 +13,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getProducts: ProductUseCases.GetProducts,
     private val searchProducts: ProductUseCases.SearchProducts,
-    private val addToCart: AddToCartUseCase
+    private val addToCartById: CartUseCases.AddToCartById
 ) : BaseViewModel<HomeIntent, HomeState, HomeEffect>() {
 
     override fun createInitialState(): HomeState = HomeState()
@@ -89,7 +89,7 @@ class HomeViewModel @Inject constructor(
 
     private fun addProductToCart(productId: String) {
         viewModelScope.launch {
-            addToCart(productId).onSuccess {
+            addToCartById(productId, quantity = 1).onSuccess { cartItem ->
                 val productName = state.value.products.find { it.id == productId }?.name ?: "Товар"
                 setEffect { HomeEffect.ShowMessage("$productName добавлен в корзину") }
             }.onFailure { error ->

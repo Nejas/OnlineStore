@@ -2,6 +2,8 @@ package com.example.onlinestore.ui.screens.auth
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,14 +41,17 @@ fun LoginScreen(
                     println("🟢 SCREEN: Navigating to main screen!")
                     onNavigateToMain()
                 }
-                else -> {println("🔵 SCREEN: Other effect: $effect")}
+
+                else -> {
+                    println("🔵 SCREEN: Other effect: $effect")
+                }
             }
 
         }
     }
-
+    Scaffold { innerPadding ->
     AuthForm(
-        modifier = modifier,
+        modifier = modifier.padding(innerPadding),
         title = "Вход",
         submitButtonText = "Войти",
         isLoading = state.isLoading,
@@ -67,7 +72,8 @@ fun LoginScreen(
             onValueChange = { email ->
                 viewModel.onIntent(AuthIntent.UpdateEmail(email))
             },
-            label = "Email"
+            label = "Email",
+            enabled = !state.isLoading
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -81,44 +87,10 @@ fun LoginScreen(
             passwordVisible = state.isPasswordVisible,
             onPasswordVisible = {
                 viewModel.onIntent(AuthIntent.TogglePasswordVisibility)
-            }
+            },
+            enabled = !state.isLoading
         )
     }
 }
-// ✅ ИСПРАВЛЕННОЕ ПРЕВЬЮ БЕЗ ViewModel
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    OnlineStoreTheme {
-        // Создаем статические данные для превью
-        var email by remember { mutableStateOf("test@example.com") }
-        var password by remember { mutableStateOf("password") }
-
-        AuthForm(
-            title = "Вход",
-            submitButtonText = "Войти",
-            isLoading = false,
-            error = null,
-            onSubmit = { /* ничего не делаем в превью */ },
-            alternativeActionText = "Нет аккаунта? Зарегистрироваться",
-            onAlternativeAction = { }
-        ) {
-            AuthTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = "Email"
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            PasswordTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = "Пароль",
-                passwordVisible = true,
-                onPasswordVisible = {}
-            )
-        }
-    }
 }
 

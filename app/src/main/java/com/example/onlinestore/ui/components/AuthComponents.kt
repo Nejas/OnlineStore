@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +114,7 @@ fun AuthTextField(
         singleLine = true,
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label,color = MaterialTheme.colorScheme.onPrimary) },
+        label = { Text(label,color = MaterialTheme.colorScheme.onBackground) },
         enabled = enabled,
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = modifier.fillMaxWidth()
@@ -136,7 +137,7 @@ fun PasswordTextField(
         value = value,
         singleLine = true,
         onValueChange = onValueChange,
-        label = { Text(label, color = MaterialTheme.colorScheme.onPrimary) },
+        label = { Text(label, color = MaterialTheme.colorScheme.onBackground) },
         enabled = enabled,
         visualTransformation = if (!passwordVisible) {
             PasswordVisualTransformation()

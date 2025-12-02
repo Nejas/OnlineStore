@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import android.widget.Toast
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.onlinestore.ui.components.ProfileCard
 import com.example.onlinestore.ui.screens.profile.viewmodel.ProfileEffect
@@ -39,18 +42,8 @@ fun ProfileScreen(
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
 
-    // Детальное логирование состояния (можно убрать в продакшене)
-    println("🎯 ProfileScreen: === RECOMPOSING ===")
-    println("🎯 ProfileScreen: state.user = ${state.user}")
-    println("🎯 ProfileScreen: state.isLoading = ${state.isLoading}")
-    println("🎯 ProfileScreen: state.displayName = '${state.displayName}'")
-    println("🎯 ProfileScreen: === END RECOMPOSE ===")
-
-    // Обработка эффектов
     LaunchedEffect(Unit) {
-        println("🎯 ProfileScreen: LaunchedEffect started")
         viewModel.effect.collect { effect ->
-            println("🎯 ProfileScreen: Effect received: $effect")
             when (effect) {
                 is ProfileEffect.NavigateToLogin -> onLogout()
                 is ProfileEffect.ShowError -> {
@@ -60,23 +53,18 @@ fun ProfileScreen(
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
                 }
                 is ProfileEffect.ShowLogoutConfirmation -> {
-                    showLogoutDialog = true
+                    showLogoutDialog = true // Показываем диалог подтверждения
                 }
             }
         }
     }
 
-    // Загрузка профиля только при первом открытии или если данные отсутствуют
     LaunchedEffect(Unit) {
         if (state.user == null && !state.isLoading) {
-            println("🎯 ProfileScreen: Loading user profile (user is null)")
             viewModel.processIntent(ProfileIntent.LoadUserProfile)
-        } else {
-            println("🎯 ProfileScreen: Skipping load - user exists or already loading")
         }
     }
 
-    // Диалог подтверждения выхода
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
             onConfirm = {
@@ -87,14 +75,16 @@ fun ProfileScreen(
         )
     }
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        ProfileCard(
-            name = state.displayName,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
+    Scaffold(
+        topBar = {
+            ProfileCard(
+                name = state.displayName,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 46.dp),
+            )
+        }
+    ) { innerPadding ->
         ProfileMenu(
             onEditProfileClick = onEditProfileClick,
             onOrdersClick = onOrdersClick,
@@ -102,8 +92,9 @@ fun ProfileScreen(
             onAddressesClick = onAddressesClick,
             onSettingsClick = onSettingsClick,
             onLogoutClick = {
-                viewModel.processIntent(ProfileIntent.Logout)
-            }
+                viewModel.processIntent(ProfileIntent.RequestLogout)
+            },
+            modifier = modifier.padding(innerPadding)
         )
     }
 }

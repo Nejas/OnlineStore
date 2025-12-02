@@ -39,7 +39,7 @@ class CartRepository @Inject constructor(
                 return Result.failure(Exception("Товар не найден"))
             }
 
-            val product = productDto.toDomain()
+            val product = productDto.product.toDomain()
             val selectedVariant = product.variants.find { it.id == variantId }
 
             // Проверяем доступность товара

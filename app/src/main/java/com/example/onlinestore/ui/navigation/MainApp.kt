@@ -1,5 +1,6 @@
 package com.example.onlinestore.ui.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -46,45 +47,24 @@ fun MainApp(
         else -> null
     }
 
-    val showExitButton = currentDestination?.route == Destination.Profile.route
     val shouldShowBar = currentDestination?.visibleBottomBar ?: false
-    val title: String = currentDestination?.title ?: ""
 
     OnlineStoreTheme {
-        Scaffold(
-            topBar = {
-                if (shouldShowBar) {
-                    TopAppBar(
-                        title = {
-                            Text(text = title, style = MaterialTheme.typography.titleMedium)
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            actionIconContentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        modifier = Modifier.height(100.dp)
-                    )
-                }
-            },
-            bottomBar = {
-                if (shouldShowBar) {
-                    BottomNavigationBar(
-                        navController = navController,
-                        currentRoute = currentRoute,
-                        modifier = Modifier.height(90.dp)
-                    )
-                }
-            }
-        ) { paddingValues ->
+        Column(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
                 startDestination = Graphes.ROOT.route,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
+                modifier = Modifier.weight(1f)
             ) {
                 rootGraph(navController)
+            }
+
+            if (shouldShowBar) {
+                BottomNavigationBar(
+                    navController = navController,
+                    currentRoute = currentRoute,
+                    modifier = Modifier.height(90.dp)
+                )
             }
         }
     }

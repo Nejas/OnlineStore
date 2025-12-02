@@ -1,4 +1,3 @@
-// 📁 ui/screens/cart/CartScreen.kt
 package com.example.onlinestore.ui.screens.cart
 
 import androidx.compose.foundation.layout.Column
@@ -9,13 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.onlinestore.presentation.screens.cart.viewmodel.CartViewModel
+
 
 @Composable
 fun CartScreen(
     modifier: Modifier = Modifier,
-    viewModel: CartViewModel = hiltViewModel(),
+    //viewModel: CartViewModel = hiltViewModel(),
     onCheckoutClick: () -> Unit = {},
     onContinueShopping: () -> Unit = {},
     onProductClick: (String) -> Unit = {}

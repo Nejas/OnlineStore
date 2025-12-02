@@ -1,6 +1,6 @@
-// 📁 ui/screens/home/HomeScreen.kt
 package com.example.onlinestore.ui.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.onlinestore.domain.models.Product
 import com.example.onlinestore.domain.models.ProductVariant
 import com.example.onlinestore.ui.components.ProductCard
@@ -51,7 +51,6 @@ fun HomeScreen(
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Обработка эффектов
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
@@ -68,26 +67,26 @@ fun HomeScreen(
         }
     }
 
-    // Загрузка данных при первом открытии
     LaunchedEffect(Unit) {
         viewModel.handleIntent(HomeIntent.LoadInitialData)
     }
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-        ) {
-            SearchBar(
-                query = state.searchQuery,
-                onQueryChange = { query ->
-                    viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
-                },
-                onSearch = { query ->
-                    viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
-                },
-            )
-
+        Scaffold(
+            topBar = {
+                SearchBar(
+                    query = state.searchQuery,
+                    onQueryChange = { query ->
+                        viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
+                    },
+                    onSearch = { query ->
+                        viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
+                    },
+                    modifier = Modifier.padding(top = 46.dp)
+                )
+            }
+        )
+        {innerPadding ->
             // Основной контент
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
                 when {
                     state.isLoading -> {
                         CircularProgressIndicator(
@@ -134,7 +133,7 @@ fun HomeScreen(
 
 @Composable
 private fun ProductsGrid(
-    products: List<com.example.onlinestore.domain.models.Product>,
+    products: List<Product>,
     onProductClick: (String) -> Unit,
     onAddToCart: (String) -> Unit,
     onFavoriteClick: (String) -> Unit,

@@ -46,7 +46,6 @@ import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileEffe
 import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileIntent
 import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileViewModel
 
-// 📁 ui/screens/profile/edit/EditProfileScreen.kt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditProfileScreen(

@@ -30,6 +30,7 @@ class ProfileViewModel @Inject constructor(
 
     override fun handleIntent(intent: ProfileIntent) {
         when (intent) {
+            is ProfileIntent.RequestLogout -> requestLogout()
             is ProfileIntent.LoadUserProfile -> loadUserProfile()
             is ProfileIntent.Logout -> logout()
             is ProfileIntent.Refresh -> refreshProfile()
@@ -51,12 +52,10 @@ class ProfileViewModel @Inject constructor(
 
             currentUserId = userId
 
-            println("🟡 ProfileViewModel: Loading user profile for ID: $userId")
             setState { copy(isLoading = true, error = null) }
 
             when (val result = profileUseCases.getUserProfile(userId)) {
                 is Resource.Success -> {
-                    println("🟢 ProfileViewModel: User loaded successfully: ${result.data}")
                     setState {
                         copy(
                             user = result.data,
@@ -66,7 +65,6 @@ class ProfileViewModel @Inject constructor(
                     }
                 }
                 is Resource.Error -> {
-                    println("🔴 ProfileViewModel: Error loading user: ${result.message}")
                     setState {
                         copy(
                             isLoading = false,
@@ -145,10 +143,14 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    private fun logout() {
+    private fun requestLogout() {
         viewModelScope.launch {
             setEffect { ProfileEffect.ShowLogoutConfirmation }
+        }
+    }
 
+    private fun logout() {
+        viewModelScope.launch {
             when (val result = profileUseCases.logout()) {
                 is Resource.Success -> {
                     setEffect { ProfileEffect.NavigateToLogin }

@@ -1,4 +1,3 @@
-// 📁 ui/components/products/ProductCard.kt
 package com.example.onlinestore.ui.components
 
 import androidx.compose.foundation.background
@@ -70,7 +69,6 @@ fun ProductCard(
             modifier = Modifier
                 .fillMaxSize()
         ) {
-            // Верхняя часть - изображение и кнопка избранного
             Box(
                 modifier = Modifier
                     .height(150.dp)
@@ -85,8 +83,7 @@ fun ProductCard(
                         .clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop
                 )
-
-                // Бейдж скидки (если есть старая цена)
+                print(product.oldPrice)
                 if (product.oldPrice != null && product.oldPrice > product.price) {
                     val discount = ((product.oldPrice - product.price) / product.oldPrice * 100).toInt()
                     Box(
@@ -103,7 +100,7 @@ fun ProductCard(
                             text = "-$discount%",
                             color = MaterialTheme.colorScheme.onError,
                             fontSize = 10.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -141,7 +138,7 @@ fun ProductCard(
                     text = product.name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -181,7 +178,14 @@ private fun PriceSection(
     oldPrice: Double?,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
+    Row(modifier = modifier) {
+        // Текущая цена
+        Text(
+            text = "${price.toInt()} ₽",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
         if (oldPrice != null && oldPrice > price) {
             // Старая цена (зачеркнутая)
             Text(
@@ -192,14 +196,6 @@ private fun PriceSection(
                 fontSize = 12.sp
             )
         }
-
-        // Текущая цена
-        Text(
-            text = "${price.toInt()} ₽",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
     }
 }
 

@@ -16,7 +16,8 @@ data class Product(
     val isActive: Boolean = true,
     val isFeatured: Boolean = false,
     val variants: List<ProductVariant> = emptyList(),
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    val isFavorite: Boolean = false
 
 ){
     fun toEntity(): ProductEntity {
