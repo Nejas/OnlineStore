@@ -14,6 +14,7 @@ import com.example.onlinestore.ui.screens.auth.RegisterScreen
 import com.example.onlinestore.ui.screens.auth.SplashScreen
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel
 import com.example.onlinestore.ui.screens.cart.CartScreen
+import com.example.onlinestore.ui.screens.cart.viewmodel.CartViewModel
 import com.example.onlinestore.ui.screens.catalog.CatalogScreen
 import com.example.onlinestore.ui.screens.home.HomeScreen
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
@@ -84,16 +85,16 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
         }
 
         composable(Destination.Cart.route) {
-            //val cartViewModel: CartViewModel = hiltViewModel()
+            val cartViewModel: CartViewModel = hiltViewModel()
             CartScreen(
-                //viewModel = cartViewModel,
-                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                viewModel = cartViewModel,
                 onCheckoutClick = {
-                    //navController.navigate(Destination.Checkout.route)
+                    navController.navigate(Destination.CreateOrder.route)
                 },
                 onProductClick = { productId ->
                     navController.navigate(Destination.ProductDetail.createRoute(productId))
-                }
+                },
+                onBackClick = { navController.popBackStack() }
             )
         }
 

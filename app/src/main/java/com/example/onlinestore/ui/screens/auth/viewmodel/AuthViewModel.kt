@@ -65,7 +65,6 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun login(email: String, password: String) {
-        println("🟡 VIEWMODEL: === LOGIN VIEWMODEL START ===")
         viewModelScope.launch {
             _state.value = _state.value.copy(
                 isLoading = true,
@@ -73,29 +72,23 @@ class AuthViewModel @Inject constructor(
             )
 
             try {
-                println("🟡 VIEWMODEL: Calling useCase...")
                 val result = loginUseCase(email, password)
-                println("🟡 VIEWMODEL: UseCase result - isSuccess: ${result.isSuccess}")
 
                 if (result.isSuccess) {
                     val authResponse = result.getOrThrow()
-                    println("🟢 VIEWMODEL: Login SUCCESS, emitting navigation effect")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         isLoggedIn = true
                     )
                     _effect.emit(AuthEffect.NavigationMain)
-                    println("🟢 VIEWMODEL: Navigation effect emitted")
                 } else {
                     val exception = result.exceptionOrNull()
-                    println("🔴 VIEWMODEL: Login failed: ${exception?.message}")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         error = exception?.message ?: "Ошибка авторизации"
                     )
                 }
             } catch (e: Exception) {
-                println("🔴 VIEWMODEL: Exception: ${e.message}")
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Неизвестная ошибка"
@@ -112,8 +105,7 @@ class AuthViewModel @Inject constructor(
         middleName: String?,
         phone: String?
     ) {
-        println("🟡 VIEWMODEL: === REGISTER VIEWMODEL START ===")
-        println("🟡 VIEWMODEL: Data received - email: $email, name: $firstName $lastName")
+
 
         viewModelScope.launch {
             _state.value = _state.value.copy(
@@ -122,28 +114,22 @@ class AuthViewModel @Inject constructor(
             )
 
             try {
-                println("🟡 VIEWMODEL: Calling register useCase...")
                 val result = registerUseCase(email, password, firstName, lastName, middleName, phone)
-                println("🟡 VIEWMODEL: UseCase result - isSuccess: ${result.isSuccess}")
 
                 if (result.isSuccess) {
-                    println("🟢 VIEWMODEL: Register SUCCESS, emitting navigation effect")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         isLoggedIn = true
                     )
                     _effect.emit(AuthEffect.NavigationMain)
-                    println("🟢 VIEWMODEL: Navigation effect emitted")
                 } else {
                     val exception = result.exceptionOrNull()
-                    println("🔴 VIEWMODEL: Register failed: ${exception?.message}")
                     _state.value = _state.value.copy(
                         isLoading = false,
                         error = exception?.message ?: "Ошибка регистрации"
                     )
                 }
             } catch (e: Exception) {
-                println("🔴 VIEWMODEL: Exception: ${e.message}")
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Неизвестная ошибка"

@@ -1,11 +1,14 @@
     package com.example.onlinestore.data.remote.api
+    import com.example.onlinestore.data.remote.models.requests.AddToCartRequest
     import com.example.onlinestore.data.remote.models.requests.CreateOrderRequest
     import com.example.onlinestore.data.remote.models.requests.LoginRequest
     import com.example.onlinestore.data.remote.models.requests.RegisterRequest
+    import com.example.onlinestore.data.remote.models.requests.UpdateCartItemRequest
     import com.example.onlinestore.data.remote.models.requests.UpdateUserRequest
     import com.example.onlinestore.data.remote.models.responses.*
     import retrofit2.Response
     import retrofit2.http.Body
+    import retrofit2.http.DELETE
     import retrofit2.http.GET
     import retrofit2.http.POST
     import retrofit2.http.PUT
@@ -68,4 +71,26 @@
         // Customer orders
         @GET("users/{id}/orders")
         suspend fun getCustomerOrders(@Path("id") userId: String): Response<ApiResponse<List<OrderResponse>>>
+
+        @GET("cart")
+        suspend fun getCart(): Response<CartResponse>
+
+        @POST("cart/items")
+        suspend fun addToCart(@Body request: AddToCartRequest): Response<CartItemResponse>
+
+        @PUT("cart/items/{cart_item_id}")
+        suspend fun updateCartItem(
+            @Path("cart_item_id") cartItemId: String,
+            @Body request: UpdateCartItemRequest
+        ): Response<CartItemResponse>
+
+        @DELETE("cart/items/{cart_item_id}")
+        suspend fun removeFromCart(@Path("cart_item_id") cartItemId: String): Response<SimpleApiResponse>
+
+        @DELETE("cart/clear")
+        suspend fun clearCart(): Response<SimpleApiResponse>
+
+        @GET("cart/check-availability")
+        suspend fun checkCartAvailability(): Response<CartAvailabilityResponse>
     }
+

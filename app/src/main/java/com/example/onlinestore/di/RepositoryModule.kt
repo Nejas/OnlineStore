@@ -36,5 +36,6 @@ abstract class RepositoryModule {
         fun provideProfileUseCases(repository: IUserRepository): ProfileUseCases {
             return ProfileUseCases(repository)
         }
+
     }
 }

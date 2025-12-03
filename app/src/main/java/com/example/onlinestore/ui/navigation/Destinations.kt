@@ -13,6 +13,7 @@ sealed class Destination(val route: String, val title: String?, val visibleBotto
     object ProductDetail : Destination("product/{productId}", "Товар") {
         fun createRoute(productId: String) = "product/$productId"
     }
+    object CreateOrder: Destination(route = "create_order", title = "Оформление заказа")
     object EditProfile : Destination("edit_profile", "Редактировать профиль")
     object Orders : Destination("orders", "Заказы")
     object Favorites : Destination("favorites", "Избранное")

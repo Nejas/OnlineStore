@@ -3,7 +3,6 @@ package com.example.onlinestore.di
 import android.content.Context
 import androidx.room.Room
 import com.example.onlinestore.data.local.database.AppDatabase
-import com.example.onlinestore.data.local.database.dao.CartDao
 import com.example.onlinestore.data.local.database.dao.FavoritesDao
 import com.example.onlinestore.data.local.database.dao.ProductDao
 import com.example.onlinestore.data.local.database.dao.UserDao
@@ -41,11 +40,6 @@ object DataBaseModule {
         return database.favoritesDao()
     }
 
-    @Provides
-    @Singleton
-    fun provideCartDao(database: AppDatabase): CartDao {
-        return database.cartDao()
-    }
 
     @Provides
     @Singleton

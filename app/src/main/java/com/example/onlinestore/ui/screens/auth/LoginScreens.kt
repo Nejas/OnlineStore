@@ -33,17 +33,12 @@ fun LoginScreen(
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
-        println("🔵 SCREEN: Starting effect collector")
         viewModel.effect.collect { effect ->
-            println("🔵 SCREEN: Effect received: $effect")
             when (effect) {
                 is AuthEffect.NavigationMain -> {
-                    println("🟢 SCREEN: Navigating to main screen!")
                     onNavigateToMain()
                 }
-
                 else -> {
-                    println("🔵 SCREEN: Other effect: $effect")
                 }
             }
 

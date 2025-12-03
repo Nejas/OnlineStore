@@ -14,7 +14,6 @@ interface ICartRepository {
     suspend fun getCartItemsCount(): Result<Int>
     suspend fun syncCartWithServer(): Result<Boolean>
 
-    // Flow методы для реактивного UI
     fun observeCartItems(): Flow<List<CartItem>>
     fun observeCartTotal(): Flow<Double>
     fun observeCartItemsCount(): Flow<Int>

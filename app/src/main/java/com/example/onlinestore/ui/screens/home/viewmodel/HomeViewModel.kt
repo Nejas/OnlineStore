@@ -13,7 +13,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getProducts: ProductUseCases.GetProducts,
     private val searchProducts: ProductUseCases.SearchProducts,
-    private val addToCartById: CartUseCases.AddToCartById
+    private val cartUseCases: CartUseCases
 ) : BaseViewModel<HomeIntent, HomeState, HomeEffect>() {
 
     override fun createInitialState(): HomeState = HomeState()
@@ -89,7 +89,7 @@ class HomeViewModel @Inject constructor(
 
     private fun addProductToCart(productId: String) {
         viewModelScope.launch {
-            addToCartById(productId, quantity = 1).onSuccess { cartItem ->
+            cartUseCases.addToCartById(productId, quantity = 1).onSuccess { cartItem ->
                 val productName = state.value.products.find { it.id == productId }?.name ?: "Товар"
                 setEffect { HomeEffect.ShowMessage("$productName добавлен в корзину") }
             }.onFailure { error ->

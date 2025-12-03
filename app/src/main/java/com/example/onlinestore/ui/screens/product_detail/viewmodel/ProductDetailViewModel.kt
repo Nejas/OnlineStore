@@ -14,7 +14,7 @@ import javax.inject.Inject
 class ProductDetailViewModel @Inject constructor(
     private val getProductDetail: ProductUseCases.GetProductDetail,
     private val toggleFavorite: ProductUseCases.ToggleFavorite,
-    private val addProductToCart: CartUseCases.AddProductToCart,
+    private val cartUseCases: CartUseCases,
     savedStateHandle: SavedStateHandle
 ) : BaseViewModel<ProductDetailIntent, ProductDetailState, ProductDetailEffect>() {
 
@@ -80,7 +80,7 @@ class ProductDetailViewModel @Inject constructor(
 
             setState { copy(isLoading = true) }
 
-            addProductToCart(
+            cartUseCases.addProductToCart(
                 product = product,
                 selectedVariantIndex = currentState.selectedVariantIndex,
                 quantity = currentState.quantity

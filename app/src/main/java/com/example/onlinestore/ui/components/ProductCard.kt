@@ -227,7 +227,7 @@ private fun AddToCartButton(
                 text = "В корзину",
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 12.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                fontWeight = FontWeight.Medium
             )
         }
     }

@@ -14,6 +14,12 @@ data class ApiResponse<T>(
 
 
 @JsonClass(generateAdapter = true)
+data class SimpleApiResponse(
+    @Json(name = "success") val success: Boolean,
+    @Json(name = "message") val message: String? = null,
+    @Json(name = "error") val error: String? = null
+)
+@JsonClass(generateAdapter = true)
 data class AuthApiResponse(
     @Json(name = "token") val token: String,
     @Json(name = "user") val user: UserResponse
