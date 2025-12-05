@@ -14,4 +14,6 @@ interface IProductRepository {
     suspend fun getProductsByCategory(categoryId: String): Result<List<Product>>
     suspend fun toggleFavorite(productId: String): Result<Boolean>
     suspend fun getFavorites(): Result<List<Product>>
+    suspend fun isFavorite(productId: String): Result<Boolean>
+
 }

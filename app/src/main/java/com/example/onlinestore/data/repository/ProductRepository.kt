@@ -107,11 +107,17 @@ class ProductRepository @Inject constructor(
     override suspend fun toggleFavorite(productId: String): Result<Boolean> {
         return try {
             val isCurrentlyFavorite = favoritesDao.isFavorite(productId)
+
             if (isCurrentlyFavorite) {
                 favoritesDao.removeFavorite(productId)
                 Result.success(false)
             } else {
-                favoritesDao.addFavorite(FavoriteEntity(productId = productId))
+                favoritesDao.addFavorite(
+                    FavoriteEntity(
+                        productId = productId,
+                        addedAt = System.currentTimeMillis()
+                    )
+                )
                 Result.success(true)
             }
         } catch (e: Exception) {
@@ -121,9 +127,54 @@ class ProductRepository @Inject constructor(
 
     override suspend fun getFavorites(): Result<List<Product>> {
         return try {
+            // Получаем ID избранных товаров
             val favoriteIds = favoritesDao.getAllFavorites().map { it.productId }
-            val products = productDao.getByIds(favoriteIds).map { it.toDomain() }
-            Result.success(products)
+
+            if (favoriteIds.isEmpty()) {
+                return Result.success(emptyList())
+            }
+
+            // Получаем продукты из базы данных
+            val productsFromDb = productDao.getByIds(favoriteIds).map { it.toDomain() }
+
+            // Если в базе нет каких-то товаров, загружаем с сервера
+            val missingIds = favoriteIds - productsFromDb.map { it.id }.toSet()
+
+            val allProducts = if (missingIds.isNotEmpty()) {
+                val productsFromApi = mutableListOf<Product>()
+                for (id in missingIds) {
+                    try {
+                        val productDetail = getProductDetail(id)
+                        productDetail.onSuccess { product ->
+                            productsFromApi.add(product)
+                        }
+                    } catch (e: Exception) {
+                        // Пропускаем товары, которые не удалось загрузить
+                    }
+                }
+                productsFromDb + productsFromApi
+            } else {
+                productsFromDb
+            }
+
+            // Сортируем по дате добавления в избранное
+            val favoritesMap = favoritesDao.getAllFavorites()
+                .associateBy { it.productId }
+
+            val sortedProducts = allProducts.sortedByDescending { product ->
+                favoritesMap[product.id]?.addedAt ?: 0
+            }
+
+            Result.success(sortedProducts)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun isFavorite(productId: String): Result<Boolean> {
+        return try {
+            val isFavorite = favoritesDao.isFavorite(productId)
+            Result.success(isFavorite)
         } catch (e: Exception) {
             Result.failure(e)
         }

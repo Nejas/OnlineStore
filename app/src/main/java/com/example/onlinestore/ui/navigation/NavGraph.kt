@@ -1,6 +1,7 @@
 package com.example.onlinestore.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -15,7 +16,6 @@ import com.example.onlinestore.ui.screens.auth.SplashScreen
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel
 import com.example.onlinestore.ui.screens.cart.CartScreen
 import com.example.onlinestore.ui.screens.cart.viewmodel.CartViewModel
-import com.example.onlinestore.ui.screens.catalog.CatalogScreen
 import com.example.onlinestore.ui.screens.home.HomeScreen
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
 import com.example.onlinestore.ui.screens.product_detail.ProductDetailScreen
@@ -39,7 +39,7 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                         popUpTo(Graphes.AUTH.route) { inclusive = true }
                     }
                 },
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
 
@@ -53,7 +53,7 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                         popUpTo(Graphes.AUTH.route) { inclusive = true }
                     }
                 },
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
     }
@@ -75,15 +75,6 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
             )
         }
 
-        composable(Destination.Catalog.route) {
-            CatalogScreen(
-                modifier = Modifier.fillMaxSize(),
-                onProductClick = { productId ->
-                    navController.navigate(Destination.ProductDetail.createRoute(productId))
-                }
-            )
-        }
-
         composable(Destination.Cart.route) {
             val cartViewModel: CartViewModel = hiltViewModel()
             CartScreen(
@@ -102,7 +93,7 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
             val profileViewModel: ProfileViewModel = hiltViewModel()
             ProfileScreen(
                 viewModel = profileViewModel,
-                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 onEditProfileClick = {
                     navController.navigate(Destination.EditProfile.route)
                 },
@@ -126,7 +117,6 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
             )
         }
 
-        // Детальные экраны профиля
         composable(Destination.EditProfile.route) {
             val editProfileViewModel: EditProfileViewModel = hiltViewModel()
             EditProfileScreen(
@@ -137,25 +127,20 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
 
         composable(Destination.Orders.route) {
             // TODO: Реализовать OrdersScreen
-            androidx.compose.material3.Text(
+            Text(
                 "Экран заказов",
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
 
         composable(Destination.Favorites.route) {
             // TODO: Реализовать FavoritesScreen
-            androidx.compose.material3.Text(
+            Text(
                 "Экран избранного",
-                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
 
-
-
-
-
-        // Детальные экраны продуктов
         composable(
             route = Destination.ProductDetail.route,
             arguments = listOf(
@@ -181,7 +166,6 @@ fun NavGraphBuilder.rootGraph(navController: NavController) {
         startDestination = Graphes.SPLASH.route,
         route = Graphes.ROOT.route
     ) {
-        // Splash Screen
         composable(Graphes.SPLASH.route) {
             val authViewModel: AuthViewModel = hiltViewModel()
             SplashScreen(
@@ -199,10 +183,8 @@ fun NavGraphBuilder.rootGraph(navController: NavController) {
             )
         }
 
-        // Auth Graph
         authGraph(navController)
 
-        // Main Graph with BottomBar
         mainGraph(navController)
     }
 }

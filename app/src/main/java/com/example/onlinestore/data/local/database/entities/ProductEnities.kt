@@ -1,4 +1,5 @@
 package com.example.onlinestore.data.local.database.entities
+
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.onlinestore.domain.models.Product
@@ -20,7 +21,7 @@ data class ProductEntity(
     val isFeatured: Boolean = false
 ) {
 
-    fun toDomain(): Product {
+    fun toDomain(isFavorite: Boolean = false): Product {
         return Product(
             id = id,
             sku = sku,
@@ -34,9 +35,9 @@ data class ProductEntity(
             stock = stock,
             isActive = isActive,
             isFeatured = isFeatured,
-            variants = emptyList()
+            variants = emptyList(),
+            tags = emptyList(),
+            isFavorite = isFavorite
         )
     }
-
 }
-

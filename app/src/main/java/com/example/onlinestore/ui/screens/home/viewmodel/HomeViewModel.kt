@@ -3,6 +3,7 @@ package com.example.onlinestore.ui.screens.home.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.example.onlinestore.domain.usecases.cart.CartUseCases
+import com.example.onlinestore.domain.usecases.products.FavoritesUseCases
 import com.example.onlinestore.domain.usecases.products.ProductUseCases
 import com.example.onlinestore.ui.mvi.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,7 +14,8 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getProducts: ProductUseCases.GetProducts,
     private val searchProducts: ProductUseCases.SearchProducts,
-    private val cartUseCases: CartUseCases
+    private val cartUseCases: CartUseCases,
+    private val toggleFavorite: ProductUseCases.ToggleFavorite
 ) : BaseViewModel<HomeIntent, HomeState, HomeEffect>() {
 
     override fun createInitialState(): HomeState = HomeState()
@@ -99,8 +101,33 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun toggleProductFavorite(productId: String) {
-        // Заглушка для избранного
-        setEffect { HomeEffect.ShowMessage("Функция 'Избранное' скоро будет доступна!") }
+        viewModelScope.launch {
+            // Вызываем use case для добавления/удаления из избранного
+            toggleFavorite(productId).onSuccess { isNowFavorite ->
+                // Обновляем состояние товара в списке
+                val updatedProducts = state.value.products.map { product ->
+                    if (product.id == productId) {
+                        product.copy(isFavorite = isNowFavorite)
+                    } else {
+                        product
+                    }
+                }
+
+                setState { copy(products = updatedProducts) }
+
+                // Показываем соответствующее сообщение
+                val productName = state.value.products.find { it.id == productId }?.name ?: "Товар"
+                val message = if (isNowFavorite) {
+                    "$productName добавлен в избранное"
+                } else {
+                    "$productName удален из избранного"
+                }
+
+                setEffect { HomeEffect.ShowMessage(message) }
+            }.onFailure { error ->
+                setEffect { HomeEffect.ShowError("Не удалось обновить избранное") }
+            }
+        }
     }
 
     private fun navigateToProductDetail(productId: String) {

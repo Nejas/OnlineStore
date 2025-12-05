@@ -71,6 +71,7 @@ fun HomeScreen(
         viewModel.handleIntent(HomeIntent.LoadInitialData)
     }
         Scaffold(
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 SearchBar(
                     query = state.searchQuery,
@@ -85,7 +86,6 @@ fun HomeScreen(
             }
         )
         {innerPadding ->
-            // Основной контент
             Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
                 when {
                     state.isLoading -> {

@@ -5,7 +5,6 @@ sealed class Destination(val route: String, val title: String?, val visibleBotto
 
     object Home : Destination("home", "Витирина")
 
-    object Catalog : Destination("catalog","Каталог")
     object Cart : Destination("cart", "Корзина")
     object Profile : Destination("profile", "Профиль")
 

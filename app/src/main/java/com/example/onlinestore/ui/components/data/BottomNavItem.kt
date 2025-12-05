@@ -15,15 +15,10 @@ sealed class BottomNavItem(
 ) {
     object Home : BottomNavItem(
         route = Destination.Home.route,
-        icon = Icons.Default.Home,
+        icon = Icons.Default.Menu,
         title = "Главная"
     )
 
-    object Catalog : BottomNavItem(
-        route = Destination.Catalog.route,
-        icon = Icons.Default.Menu,
-        title = "Каталог"
-    )
 
     object Cart : BottomNavItem(
         route = Destination.Cart.route,
@@ -38,6 +33,6 @@ sealed class BottomNavItem(
     )
 
     companion object {
-        val items = listOf(Home, Catalog, Cart, Profile)
+        val items = listOf(Home, Cart, Profile)
     }
 }

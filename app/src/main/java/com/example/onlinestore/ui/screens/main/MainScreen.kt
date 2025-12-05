@@ -22,7 +22,6 @@ fun MainScreen(
     // Определяем, показывать ли BottomBar
     val shouldShowBottomBar = currentRoute in listOf(
         Destination.Home.route,
-        Destination.Catalog.route,
         Destination.Cart.route,
         Destination.Profile.route
     )

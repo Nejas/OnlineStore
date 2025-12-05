@@ -35,7 +35,6 @@ fun MainApp(
 
     val currentDestination: Destination? = when (currentRoute) {
         Destination.Home.route -> Destination.Home
-        Destination.Catalog.route -> Destination.Catalog
         Destination.Cart.route -> Destination.Cart
         Destination.Profile.route -> Destination.Profile
         Destination.ProductDetail.route -> Destination.ProductDetail

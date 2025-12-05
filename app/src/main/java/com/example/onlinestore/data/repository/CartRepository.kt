@@ -40,7 +40,6 @@ class CartRepository @Inject constructor(
                         )
                     }
 
-                    // Update cache
                     updateCache(serverCartItems)
 
                     Result.success(serverCartItems)
@@ -68,7 +67,6 @@ class CartRepository @Inject constructor(
                 println("🔵 [CartRepository] Response Body: $body")
 
                 if (body?.success == true) {
-                    // ⚠️ Обратите внимание: "cart_item" с нижним подчеркиванием
                     val cartItemData = body.cart_item
 
                     if (cartItemData != null) {

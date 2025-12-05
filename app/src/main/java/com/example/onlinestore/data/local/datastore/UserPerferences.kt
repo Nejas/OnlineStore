@@ -71,6 +71,6 @@
         }
 
         override fun getUserId(): String? {
-            return getUser()?.userId // Используем существующий метод
+            return getUser()?.userId
         }
     }
