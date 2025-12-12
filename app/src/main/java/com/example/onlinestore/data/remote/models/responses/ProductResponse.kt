@@ -6,6 +6,7 @@ import com.example.onlinestore.domain.models.ProductVariant
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import com.example.onlinestore.data.config.AppConfig
+import com.example.onlinestore.data.config.AppConfig.buildFullImageUrl
 
 @JsonClass(generateAdapter = true)
 data class ProductResponse(
@@ -44,25 +45,6 @@ data class ProductResponse(
         )
     }
 
-    private fun buildFullImageUrl(imagePath: String?): String {
-        if (imagePath.isNullOrEmpty()) {
-            return "https://via.placeholder.com/150"
-        }
-
-        // Если путь уже полный URL, возвращаем как есть
-        if (imagePath.startsWith("http")) {
-            return imagePath
-        }
-
-        // Базовый URL - можно вынести в константу или получать из BuildConfig
-        val baseUrl = AppConfig.BASE_URL
-
-        return if (imagePath.startsWith("/")) {
-            "$baseUrl$imagePath"
-        } else {
-            "$baseUrl/$imagePath"
-        }
-    }
 }
 
 @JsonClass(generateAdapter = true)

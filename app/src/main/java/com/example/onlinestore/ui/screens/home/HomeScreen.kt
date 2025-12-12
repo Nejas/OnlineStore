@@ -1,17 +1,11 @@
 package com.example.onlinestore.ui.screens.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -27,18 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.onlinestore.domain.models.Product
-import com.example.onlinestore.domain.models.ProductVariant
-import com.example.onlinestore.ui.components.ProductCard
 import com.example.onlinestore.ui.components.SearchBar
-import com.example.onlinestore.ui.navigation.ErrorState
+import com.example.onlinestore.ui.components.ErrorState
+import com.example.onlinestore.ui.components.ProductsGrid
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeEffect
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeIntent
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
-import com.example.onlinestore.ui.theme.OnlineStoreTheme
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,9 +71,12 @@ fun HomeScreen(
                     onSearch = { query ->
                         viewModel.handleIntent(HomeIntent.SearchQueryChanged(query))
                     },
-                    modifier = Modifier.padding(top = 46.dp)
+                    modifier = Modifier
+                        .padding(top = 46.dp, bottom = 6.dp)
+
                 )
-            }
+            },
+            contentWindowInsets = WindowInsets(0, 0, 0, 0)
         )
         {innerPadding ->
             Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
@@ -131,33 +124,7 @@ fun HomeScreen(
     }
 }
 
-@Composable
-private fun ProductsGrid(
-    products: List<Product>,
-    onProductClick: (String) -> Unit,
-    onAddToCart: (String) -> Unit,
-    onFavoriteClick: (String) -> Unit,
-    columnsCount:Int = 2,
-    modifier: Modifier = Modifier
-) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(columnsCount),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier
-    ) {
-        items(products, key = { it.id }) { product ->
-            ProductCard(
-                product = product,
-                onProductClick = onProductClick,
-                onFavoriteClick = onFavoriteClick,
-                onAddToCart = onAddToCart,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
+
 
 @Composable
 private fun EmptyState(modifier: Modifier = Modifier) {

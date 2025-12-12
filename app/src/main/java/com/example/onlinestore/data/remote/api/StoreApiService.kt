@@ -1,96 +1,109 @@
-    package com.example.onlinestore.data.remote.api
-    import com.example.onlinestore.data.remote.models.requests.AddToCartRequest
-    import com.example.onlinestore.data.remote.models.requests.CreateOrderRequest
-    import com.example.onlinestore.data.remote.models.requests.LoginRequest
-    import com.example.onlinestore.data.remote.models.requests.RegisterRequest
-    import com.example.onlinestore.data.remote.models.requests.UpdateCartItemRequest
-    import com.example.onlinestore.data.remote.models.requests.UpdateUserRequest
-    import com.example.onlinestore.data.remote.models.responses.*
-    import retrofit2.Response
-    import retrofit2.http.Body
-    import retrofit2.http.DELETE
-    import retrofit2.http.GET
-    import retrofit2.http.POST
-    import retrofit2.http.PUT
-    import retrofit2.http.Path
-    import retrofit2.http.Query
+package com.example.onlinestore.data.remote.api
 
-    interface StoreApiService {
-        @POST("auth/login")
-        suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
-        // Auth
+import com.example.onlinestore.data.remote.models.requests.*
+import com.example.onlinestore.data.remote.models.responses.*
+import retrofit2.Response
+import retrofit2.http.*
 
-        @POST("auth/register-simple")
-        suspend fun register(@Body request: RegisterRequest): Response<LoginResponse>
+interface StoreApiService {
+    // Auth
+    @POST("auth/login")
+    suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
 
-        @GET("auth/validate-token")
-        suspend fun validateToken(): Response<AuthApiResponse>
-        // Products
-        @GET("products")
-        suspend fun getProducts(
-            @Query("page") page: Int = 1,
-            @Query("search") search: String? = null
-        ): Response<ProductsResponse>
+    @POST("auth/register-simple")
+    suspend fun register(@Body request: RegisterRequest): Response<LoginResponse>
 
-        @GET("products/{id}")
-        suspend fun getProductDetail(@Path("id") productId: String
-        ): Response<ProductDetailResponse>
+    @GET("auth/validate-token")
+    suspend fun validateToken(): Response<AuthApiResponse>
 
-        // Categories
-        @GET("categories")
-        suspend fun getCategories(): Response<ApiResponse<List<CategoryResponse>>>
+    // Products
+    @GET("products")
+    suspend fun getProducts(
+        @Query("page") page: Int = 1,
+        @Query("search") search: String? = null
+    ): Response<ProductsResponse>
 
-        // Brands
-        @GET("brands")
-        suspend fun getBrands(): Response<ApiResponse<List<BrandResponse>>>
+    @GET("products/{id}")
+    suspend fun getProductDetail(@Path("id") productId: String): Response<ProductDetailResponse>
 
-        // Orders
-        @GET("orders")
-        suspend fun getOrders(
-            @Query("page") page: Int = 1,
-            @Query("limit") limit: Int = 10,
-            @Query("status") status: String? = null
-        ): Response<ApiResponse<OrdersResponse>>
+    // Categories & Brands
+    @GET("categories")
+    suspend fun getCategories(): Response<ApiResponse<List<CategoryResponse>>>
 
-        @GET("orders/{id}")
-        suspend fun getOrderDetail(@Path("id") orderId: String): Response<ApiResponse<OrderResponse>>
+    @GET("brands")
+    suspend fun getBrands(): Response<ApiResponse<List<BrandResponse>>>
 
-        @POST("orders")
-        suspend fun createOrder(@Body request: CreateOrderRequest): Response<ApiResponse<OrderResponse>>
+    // Orders
+    @GET("orders/customers/{id}/orders")
+    suspend fun getOrders(
+        @Path("id") userId: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 10
+    ): Response<OrdersApiResponse>
+    @GET("orders/{id}")
+    suspend fun getOrderDetail(@Path("id") orderId: String): Response<ApiResponse<OrderResponse>>
 
-        // User
-        @GET("users/{id}")
-        suspend fun getUserProfile(@Path("id") userId: String): Response<UserWrapper>
+    @POST("orders")
+    suspend fun createOrder(@Body request: CreateOrderRequest): Response<ApiResponse<OrderResponse>>
 
-        @PUT("users/{id}")
-        suspend fun updateUserProfile(
-            @Path("id") userId: String,
-            @Body request: UpdateUserRequest
-        ): Response<UserWrapper>
+    @GET("orders/{id}/status-history")
+    suspend fun getOrderStatusHistory(@Path("id") orderId: String): Response<ApiResponse<List<OrderStatusHistoryResponse>>>
 
-        // Customer orders
-        @GET("users/{id}/orders")
-        suspend fun getCustomerOrders(@Path("id") userId: String): Response<ApiResponse<List<OrderResponse>>>
+    // User
+    @GET("users/{id}")
+    suspend fun getUserProfile(@Path("id") userId: String): Response<UserWrapper>
 
-        @GET("cart")
-        suspend fun getCart(): Response<CartResponse>
+    @PUT("users/{id}")
+    suspend fun updateUserProfile(
+        @Path("id") userId: String,
+        @Body request: UpdateUserRequest
+    ): Response<UserWrapper>
 
-        @POST("cart/items")
-        suspend fun addToCart(@Body request: AddToCartRequest): Response<CartItemResponse>
+    @GET("users/{id}/addresses")
+    suspend fun getUserAddresses(@Path("id") userId: String): Response<ApiResponse<List<UserAddressResponse>>>
 
-        @PUT("cart/items/{cart_item_id}")
-        suspend fun updateCartItem(
-            @Path("cart_item_id") cartItemId: String,
-            @Body request: UpdateCartItemRequest
-        ): Response<CartItemResponse>
+    @POST("users/{id}/addresses")
+    suspend fun addUserAddress(
+        @Path("id") userId: String,
+        @Body request: AddressRequest
+    ): Response<ApiResponse<UserAddressResponse>>
 
-        @DELETE("cart/items/{cart_item_id}")
-        suspend fun removeFromCart(@Path("cart_item_id") cartItemId: String): Response<SimpleApiResponse>
+    @PUT("users/{id}/addresses/{addressId}")
+    suspend fun updateUserAddress(
+        @Path("id") userId: String,
+        @Path("addressId") addressId: String,
+        @Body request: AddressRequest
+    ): Response<ApiResponse<UserAddressResponse>>
 
-        @DELETE("cart/clear")
-        suspend fun clearCart(): Response<SimpleApiResponse>
+    @DELETE("users/{id}/addresses/{addressId}")
+    suspend fun deleteUserAddress(
+        @Path("id") userId: String,
+        @Path("addressId") addressId: String
+    ): Response<SimpleApiResponse>
 
-        @GET("cart/check-availability")
-        suspend fun checkCartAvailability(): Response<CartAvailabilityResponse>
-    }
+    // Customer orders
+    @GET("users/{id}/orders")
+    suspend fun getCustomerOrders(@Path("id") userId: String): Response<ApiResponse<List<OrderResponse>>>
 
+    // Cart
+    @GET("cart")
+    suspend fun getCart(): Response<CartResponse>
+
+    @POST("cart/items")
+    suspend fun addToCart(@Body request: AddToCartRequest): Response<CartItemResponse>
+
+    @PUT("cart/items/{cart_item_id}")
+    suspend fun updateCartItem(
+        @Path("cart_item_id") cartItemId: String,
+        @Body request: UpdateCartItemRequest
+    ): Response<CartItemResponse>
+
+    @DELETE("cart/items/{cart_item_id}")
+    suspend fun removeFromCart(@Path("cart_item_id") cartItemId: String): Response<SimpleApiResponse>
+
+    @DELETE("cart/clear")
+    suspend fun clearCart(): Response<SimpleApiResponse>
+
+    @GET("cart/check-availability")
+    suspend fun checkCartAvailability(): Response<CartAvailabilityResponse>
+}

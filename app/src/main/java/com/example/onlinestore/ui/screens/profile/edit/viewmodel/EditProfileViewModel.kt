@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.onlinestore.domain.models.Resource
 import com.example.onlinestore.domain.usecases.user.ProfileUseCases
 import com.example.onlinestore.ui.mvi.BaseViewModel
+import com.example.onlinestore.ui.screens.profile.edit.data.EditProfileEffect
+import com.example.onlinestore.ui.screens.profile.edit.data.EditProfileIntent
 import com.example.onlinestore.ui.screens.profile.edit.data.EditProfileState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -46,9 +48,11 @@ class EditProfileViewModel @Inject constructor(
                                 firstName = user.firstName,
                                 lastName = user.lastName,
                                 phone = user.phone ?: "",
+                                email =  user.email,
                                 originalFirstName = user.firstName,
                                 originalLastName = user.lastName,
                                 originalPhone = user.phone ?: "",
+                                originalEmail = user.email,
                                 isLoading = false
                             )
                         }

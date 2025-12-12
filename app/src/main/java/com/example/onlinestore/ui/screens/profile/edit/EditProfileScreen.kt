@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,8 +43,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileEffect
-import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileIntent
+import com.example.onlinestore.ui.screens.profile.edit.data.EditProfileEffect
+import com.example.onlinestore.ui.screens.profile.edit.data.EditProfileIntent
 import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,7 +82,7 @@ fun EditProfileScreen(
 
     // Диалог подтверждения отмены
     if (showCancelDialog) {
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { showCancelDialog = false },
             title = { Text("Есть несохраненные изменения") },
             text = { Text("Вы уверены, что хотите отменить редактирование?") },
@@ -131,7 +132,6 @@ fun EditProfileScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
-        // ... остальной UI код без изменений ...
         Column(
             modifier = Modifier
                 .fillMaxSize()

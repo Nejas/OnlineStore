@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.onlinestore.ui.navigation.MainApp
+import com.example.onlinestore.ui.screens.MainApp
 import com.example.onlinestore.ui.theme.OnlineStoreTheme
 import dagger.hilt.android.AndroidEntryPoint
 

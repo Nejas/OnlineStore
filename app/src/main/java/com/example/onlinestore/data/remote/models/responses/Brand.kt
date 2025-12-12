@@ -4,7 +4,6 @@ import com.example.onlinestore.domain.models.Brand
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
-// data/remote/models/responses/BrandResponse.kt
 @JsonClass(generateAdapter = true)
 data class BrandResponse(
     @Json(name = "brand_id") val brandId: String,

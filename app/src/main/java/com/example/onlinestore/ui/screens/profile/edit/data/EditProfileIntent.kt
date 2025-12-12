@@ -1,5 +1,4 @@
-package com.example.onlinestore.ui.screens.profile.edit.viewmodel
-
+package com.example.onlinestore.ui.screens.profile.edit.data
 
 import com.example.onlinestore.ui.mvi.BaseIntent
 

@@ -24,29 +24,52 @@ class ProductRepository @Inject constructor(
             if (response.isSuccessful) {
                 val body = response.body()
 
+                // Используем маппер из DTO в Domain
                 val products = body?.products?.map { it.toDomain() } ?: emptyList()
 
+                // Получаем избранные ID
+                val favoriteIds = favoritesDao.getAllFavorites()
+                    .map { it.productId }
+                    .toSet()
+
+                // Добавляем информацию об избранном
+                val productsWithFavorites = products.map { product ->
+                    product.copy(isFavorite = product.id in favoriteIds)
+                }
+
+                // Сохраняем в базу
                 if (products.isNotEmpty()) {
                     productDao.insertAll(products.map { it.toEntity() })
                 }
 
-                Result.success(products)
+                Result.success(productsWithFavorites)
             } else {
-                val cached = productDao.getAll().map { it.toDomain() }
-                if (cached.isNotEmpty()) {
-                    Result.success(cached)
-                } else {
-                    val errorMsg = "Network error: ${response.code()} ${response.message()}"
-                    Result.failure(Exception(errorMsg))
-                }
+                // Загружаем из кэша с информацией об избранном
+                loadProductsFromCache()
             }
         } catch (e: Exception) {
-            val cached = productDao.getAll().map { it.toDomain() }
-            if (cached.isNotEmpty()) {
-                Result.success(cached)
-            } else {
-                Result.failure(e)
+            // При ошибке тоже загружаем из кэша
+            loadProductsFromCache()
+        }
+    }
+    private suspend fun loadProductsFromCache(): Result<List<Product>> {
+        return try {
+            val cachedProducts = productDao.getAll()
+            val favoriteIds = favoritesDao.getAllFavorites()
+                .map { it.productId }
+                .toSet()
+
+            val cachedWithFavorites = cachedProducts.map { entity ->
+                entity.toDomain(isFavorite = entity.id in favoriteIds)
             }
+
+            if (cachedWithFavorites.isNotEmpty()) {
+                Result.success(cachedWithFavorites)
+            } else {
+                Result.failure(Exception("No cached data available"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -56,12 +79,33 @@ class ProductRepository @Inject constructor(
             if (response.isSuccessful) {
                 val body = response.body()
                 if (body != null) {
-                    Result.success(body.product.toDomain())
+                    // Используем маппер
+                    val product = body.product.toDomain()
+
+                    // Проверяем избранное
+                    val isFavorite = favoritesDao.isFavorite(productId)
+
+                    Result.success(product.copy(isFavorite = isFavorite))
                 } else {
                     Result.failure(Exception("Product not found in response"))
                 }
             } else {
-                Result.failure(Exception("Product not found: ${response.code()}"))
+                // Проверяем в локальной БД
+                loadProductFromCache(productId)
+            }
+        } catch (e: Exception) {
+            loadProductFromCache(productId)
+        }
+    }
+
+    private suspend fun loadProductFromCache(productId: String): Result<Product> {
+        return try {
+            val entity = productDao.getById(productId)
+            if (entity != null) {
+                val isFavorite = favoritesDao.isFavorite(productId)
+                Result.success(entity.toDomain(isFavorite = isFavorite))
+            } else {
+                Result.failure(Exception("Product not found in cache"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -109,9 +153,11 @@ class ProductRepository @Inject constructor(
             val isCurrentlyFavorite = favoritesDao.isFavorite(productId)
 
             if (isCurrentlyFavorite) {
+                // Удаляем из избранного
                 favoritesDao.removeFavorite(productId)
                 Result.success(false)
             } else {
+                // Добавляем в избранное
                 favoritesDao.addFavorite(
                     FavoriteEntity(
                         productId = productId,
@@ -128,42 +174,26 @@ class ProductRepository @Inject constructor(
     override suspend fun getFavorites(): Result<List<Product>> {
         return try {
             // Получаем ID избранных товаров
-            val favoriteIds = favoritesDao.getAllFavorites().map { it.productId }
-
-            if (favoriteIds.isEmpty()) {
+            val favorites = favoritesDao.getAllFavorites()
+            if (favorites.isEmpty()) {
                 return Result.success(emptyList())
             }
 
-            // Получаем продукты из базы данных
-            val productsFromDb = productDao.getByIds(favoriteIds).map { it.toDomain() }
+            val favoriteIds = favorites.map { it.productId }
 
-            // Если в базе нет каких-то товаров, загружаем с сервера
-            val missingIds = favoriteIds - productsFromDb.map { it.id }.toSet()
-
-            val allProducts = if (missingIds.isNotEmpty()) {
-                val productsFromApi = mutableListOf<Product>()
-                for (id in missingIds) {
-                    try {
-                        val productDetail = getProductDetail(id)
-                        productDetail.onSuccess { product ->
-                            productsFromApi.add(product)
-                        }
-                    } catch (e: Exception) {
-                        // Пропускаем товары, которые не удалось загрузить
-                    }
-                }
-                productsFromDb + productsFromApi
-            } else {
-                productsFromDb
-            }
+            // Получаем продукты из базы
+            val productsFromDb = productDao.getByIds(favoriteIds)
 
             // Сортируем по дате добавления в избранное
-            val favoritesMap = favoritesDao.getAllFavorites()
-                .associateBy { it.productId }
+            val favoritesMap = favorites.associateBy { it.productId }
 
-            val sortedProducts = allProducts.sortedByDescending { product ->
-                favoritesMap[product.id]?.addedAt ?: 0
-            }
+            val sortedProducts = productsFromDb.map { entity ->
+                val addedAt = favoritesMap[entity.id]?.addedAt ?: 0
+                entity to addedAt
+            }.sortedByDescending { (_, addedAt) -> addedAt }
+                .map { (entity, _) ->
+                    entity.toDomain(isFavorite = true) // Все эти товары точно в избранном
+                }
 
             Result.success(sortedProducts)
         } catch (e: Exception) {
@@ -171,6 +201,7 @@ class ProductRepository @Inject constructor(
         }
     }
 
+    // Добавим метод для проверки избранного
     override suspend fun isFavorite(productId: String): Result<Boolean> {
         return try {
             val isFavorite = favoritesDao.isFavorite(productId)

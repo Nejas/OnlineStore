@@ -42,7 +42,7 @@ fun ProfileMenu(
         modifier = modifier
             .fillMaxSize()
             .padding(12.dp),
-        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium
     ) {
         Column(

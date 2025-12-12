@@ -68,7 +68,7 @@ class ProductDetailViewModel @Inject constructor(
                         isLoading = false
                     )
                 }
-                setEffect { ProductDetailEffect.ShowError("Ошибка загрузки") }
+                setEffect { ProductDetailEffect.ShowError("Ошибка загрузки товара") }
             }
         }
     }
@@ -87,38 +87,51 @@ class ProductDetailViewModel @Inject constructor(
             ).onSuccess { cartItem ->
                 setState { copy(isLoading = false) }
                 setEffect {
-                    ProductDetailEffect.ShowMessage("${product.name} добавлен в корзину (${cartItem.quantity} шт.)")
+                    ProductDetailEffect.ShowMessage("${product.name} добавлен в корзину")
                 }
             }.onFailure { error ->
                 setState { copy(isLoading = false) }
-                setEffect {
-                    ProductDetailEffect.ShowError("Не удалось добавить в корзину: ${error.message}")
+
+                // Более детальная обработка ошибок
+                val errorMessage = when {
+                    error.message?.contains("необходимо выбрать вариацию") == true -> {
+                        "Пожалуйста, выберите размер и цвет"
+                    }
+                    error.message?.contains("нет в наличии") == true -> {
+                        "Этот вариант товара закончился"
+                    }
+                    else -> {
+                        "Не удалось добавить в корзину"
+                    }
                 }
+
+                setEffect { ProductDetailEffect.ShowError(errorMessage) }
             }
         }
     }
 
     private fun toggleProductFavorite() {
         viewModelScope.launch {
-            val product = state.value.product ?: return@launch
+            val currentProduct = state.value.product ?: return@launch
 
-            toggleFavorite(product.id).onSuccess { isFavorite ->
+            toggleFavorite(productId).onSuccess { isNowFavorite ->
                 // Обновляем состояние продукта
+                val updatedProduct = currentProduct.copy(isFavorite = isNowFavorite)
+
                 setState {
-                    copy(
-                        product = product.copy(
-                            // Предполагаем, что у Product есть поле isFavorite
-                            // Если нет, нужно добавить в модель
-                        )
-                    )
+                    copy(product = updatedProduct)
                 }
-                val message = if (isFavorite)
-                    "Добавлено в избранное"
-                else
-                    "Удалено из избранного"
+
+                // Показываем сообщение
+                val message = if (isNowFavorite) {
+                    "${currentProduct.name} добавлен в избранное"
+                } else {
+                    "${currentProduct.name} удален из избранного"
+                }
+
                 setEffect { ProductDetailEffect.ShowMessage(message) }
             }.onFailure { error ->
-                setEffect { ProductDetailEffect.ShowError("Ошибка: ${error.message}") }
+                setEffect { ProductDetailEffect.ShowError("Не удалось обновить избранное") }
             }
         }
     }
@@ -170,7 +183,7 @@ class ProductDetailViewModel @Inject constructor(
     }
 
     private fun changeQuantity(quantity: Int) {
-        if (quantity > 0) {
+        if (quantity > 0 && quantity <= 99) {
             setState { copy(quantity = quantity) }
         }
     }

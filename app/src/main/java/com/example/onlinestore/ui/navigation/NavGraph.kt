@@ -3,7 +3,9 @@ package com.example.onlinestore.ui.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.HiltViewModelFactory
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -16,8 +18,13 @@ import com.example.onlinestore.ui.screens.auth.SplashScreen
 import com.example.onlinestore.ui.screens.auth.viewmodel.AuthViewModel
 import com.example.onlinestore.ui.screens.cart.CartScreen
 import com.example.onlinestore.ui.screens.cart.viewmodel.CartViewModel
+import com.example.onlinestore.ui.screens.checkout.CheckoutScreen
+import com.example.onlinestore.ui.screens.favorites.FavoritesScreen
+import com.example.onlinestore.ui.screens.favorites.viewmodel.FavoritesViewModel
 import com.example.onlinestore.ui.screens.home.HomeScreen
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
+import com.example.onlinestore.ui.screens.orders.OrdersScreen
+import com.example.onlinestore.ui.screens.orders.viewmodel.OrdersViewModel
 import com.example.onlinestore.ui.screens.product_detail.ProductDetailScreen
 import com.example.onlinestore.ui.screens.profile.ProfileScreen
 import com.example.onlinestore.ui.screens.profile.edit.EditProfileScreen
@@ -85,7 +92,15 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
                 onProductClick = { productId ->
                     navController.navigate(Destination.ProductDetail.createRoute(productId))
                 },
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onContinueShopping = {
+                    navController.navigate(route = Destination.Home.route) {
+                        popUpTo(Graphes.MAIN.route)
+                            {saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             )
         }
 
@@ -126,19 +141,21 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
         }
 
         composable(Destination.Orders.route) {
-            // TODO: Реализовать OrdersScreen
-            Text(
-                "Экран заказов",
+            val viewModel: OrdersViewModel = hiltViewModel()
+            OrdersScreen(
+                viewModel = viewModel,
+                onNavigateToOrderDetails = {},
                 modifier = Modifier.fillMaxSize()
             )
         }
 
         composable(Destination.Favorites.route) {
-            // TODO: Реализовать FavoritesScreen
-            Text(
-                "Экран избранного",
-                modifier = Modifier.fillMaxSize()
-            )
+            val viewModel: FavoritesViewModel = hiltViewModel()
+            FavoritesScreen(
+                viewModel=viewModel,
+                onProductClick = { productId->
+                    navController.navigate(Destination.ProductDetail.createRoute(productId))},
+                onBackClick = {navController.popBackStack() })
         }
 
         composable(
@@ -156,7 +173,16 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
                 modifier = Modifier.fillMaxSize()
             )
         }
-
+        composable(Destination.CreateOrder.route) {
+            CheckoutScreen(
+                onBackClick = { navController.popBackStack() },
+                onOrderCreated = { orderId ->
+                    //navController.navigate("order_success/$orderId")
+                    navController.popBackStack()
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
     }
 }

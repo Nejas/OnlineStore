@@ -1,7 +1,7 @@
 package com.example.onlinestore.data.remote.models.responses
 
 import com.example.onlinestore.domain.models.Order
-import com.example.onlinestore.domain.models.OrderItem
+import com.example.onlinestore.domain.models.OrderStatusHistory
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -9,7 +9,6 @@ import com.squareup.moshi.JsonClass
 data class OrderResponse(
     @Json(name = "order_id") val orderId: String,
     @Json(name = "order_number") val orderNumber: String,
-    @Json(name = "user_id") val userId: String,
     @Json(name = "customer_name") val customerName: String,
     @Json(name = "customer_email") val customerEmail: String,
     @Json(name = "customer_phone") val customerPhone: String? = null,
@@ -18,15 +17,15 @@ data class OrderResponse(
     @Json(name = "payment_method") val paymentMethod: String,
     @Json(name = "final_amount") val finalAmount: Double,
     @Json(name = "order_date") val orderDate: String,
-    @Json(name = "customer_address") val customerAddress: String,
     @Json(name = "customer_notes") val customerNotes: String? = null,
-    @Json(name = "items") val items: List<OrderItemResponse> = emptyList()
+    @Json(name = "shipping_address") val shippingAddress: OrderAddressResponse? = null,
+    @Json(name = "items") val items: List<OrderItemResponse> = emptyList(),
+    @Json(name = "shipments") val shipments: List<ShipmentResponse> = emptyList()
 ) {
     fun toDomain(): Order {
         return Order(
             id = orderId,
             orderNumber = orderNumber,
-            userId = userId,
             customerName = customerName,
             customerEmail = customerEmail,
             customerPhone = customerPhone,
@@ -35,54 +34,98 @@ data class OrderResponse(
             paymentMethod = paymentMethod,
             finalAmount = finalAmount,
             orderDate = parseDate(orderDate) ?: System.currentTimeMillis(),
-            customerAddress = customerAddress,
+            shippingAddress = shippingAddress?.formattedAddress ?: "Адрес не указан",
             customerNotes = customerNotes,
-            items = items.map { it.toDomain() }
+            items = items.map { it.toDomain() },
+            shipments = shipments.map { it.toDomain() }
         )
     }
 
     private fun parseDate(dateString: String): Long? {
         return try {
-            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.getDefault())
-                .parse(dateString)?.time
+            val formats = listOf(
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd"
+            )
+
+            for (format in formats) {
+                try {
+                    return java.text.SimpleDateFormat(format, java.util.Locale.getDefault())
+                        .parse(dateString)?.time
+                } catch (e: Exception) {
+                    continue
+                }
+            }
+            null
         } catch (e: Exception) {
             null
         }
     }
 }
 
+
 @JsonClass(generateAdapter = true)
-data class OrderItemResponse(
-    @Json(name = "product_id") val productId: String,
-    @Json(name = "product_name") val productName: String,
-    @Json(name = "product_sku") val productSku: String,
-    @Json(name = "main_image_url") val mainImageUrl: String? = null,
-    @Json(name = "variant_id") val variantId: String? = null,
-    @Json(name = "size") val size: String? = null,
-    @Json(name = "color") val color: String? = null,
-    @Json(name = "quantity") val quantity: Int,
-    @Json(name = "unit_price") val unitPrice: Double,
-    @Json(name = "total_price") val totalPrice: Double
+data class OrderStatusHistoryResponse(
+    @Json(name = "history_id") val historyId: String,
+    @Json(name = "order_id") val orderId: String,
+    @Json(name = "old_status") val oldStatus: String?,
+    @Json(name = "new_status") val newStatus: String,
+    @Json(name = "changed_by_name") val changedByName: String? = null,
+    @Json(name = "change_reason") val changeReason: String? = null,
+    @Json(name = "created_at") val createdAt: String
 ) {
-    fun toDomain(): OrderItem {
-        return OrderItem(
-            productId = productId,
-            productName = productName,
-            productSku = productSku,
-            productImage = mainImageUrl,
-            variantId = variantId,
-            size = size,
-            color = color,
-            quantity = quantity,
-            unitPrice = unitPrice,
-            totalPrice = totalPrice
+    fun toDomain(): OrderStatusHistory {
+        return OrderStatusHistory(
+            id = historyId,
+            orderId = orderId,
+            oldStatus = oldStatus,
+            newStatus = newStatus,
+            changedByName = changedByName,
+            changeReason = changeReason,
+            createdAt = parseDate(createdAt) ?: System.currentTimeMillis()
         )
+    }
+
+    private fun parseDate(dateString: String): Long? {
+        return try {
+            val formats = listOf(
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd"
+            )
+
+            for (format in formats) {
+                try {
+                    return java.text.SimpleDateFormat(format, java.util.Locale.getDefault())
+                        .parse(dateString)?.time
+                } catch (e: Exception) {
+                    continue
+                }
+            }
+            null
+        } catch (e: Exception) {
+            null
+        }
     }
 }
 
 
 @JsonClass(generateAdapter = true)
-data class OrdersResponse(
+data class OrdersListResponse(
     @Json(name = "orders") val orders: List<OrderResponse>,
-    @Json(name = "page") val page: Int
+    @Json(name = "page") val page: Int? = null,
+    @Json(name = "totalPages") val totalPages: Int? = null,
+    @Json(name = "totalCount") val totalCount: Int? = null
 )
+
+@JsonClass(generateAdapter = true)
+data class OrdersApiResponse(
+    @Json(name = "success") val success: Boolean? = null,
+    @Json(name = "data") val data: OrdersListResponse? = null,
+    @Json(name = "error") val error: String? = null
+)
+
+

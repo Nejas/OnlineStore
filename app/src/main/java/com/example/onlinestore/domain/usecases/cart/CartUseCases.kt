@@ -34,8 +34,18 @@ class CartUseCases @Inject constructor(
         )
     }
 
+    // CartUseCases.kt
     suspend fun getCartItems(): Result<List<CartItem>> {
-        return repository.getCartItems()
+        return try {
+            // ДОБАВЬТЕ ЛОГИРОВАНИЕ
+            println("DEBUG: Вызов getCartItems()")
+            val result = repository.getCartItems()
+            println("DEBUG: Результат getCartItems: $result")
+            result
+        } catch (e: Exception) {
+            println("DEBUG: Ошибка в getCartItems: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     suspend fun updateCartItem(cartItemId: String, quantity: Int): Result<CartItem> {

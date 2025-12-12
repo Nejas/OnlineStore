@@ -9,10 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,9 +39,11 @@ fun CartScreen(
     onCheckoutClick: () -> Unit,
     onProductClick: (String) -> Unit,
     onBackClick: () -> Unit,
+    onContinueShopping: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
@@ -51,10 +51,10 @@ fun CartScreen(
                 is CartEffect.NavigateBack -> onBackClick()
                 is CartEffect.NavigateToCheckout -> onCheckoutClick()
                 is CartEffect.ShowMessage -> {
-                    // TODO: Показать Snackbar
+                    snackbarHostState.showSnackbar(effect.message)
                 }
                 is CartEffect.ShowError -> {
-                    // TODO: Показать Snackbar с ошибкой
+                    snackbarHostState.showSnackbar(effect.message)
                 }
             }
         }
@@ -94,7 +94,7 @@ fun CartScreen(
                 }
                 is CartState.Empty -> {
                     EmptyCartView(
-                        onContinueShopping = onBackClick
+                        onContinueShopping = onContinueShopping
                     )
                 }
                 is CartState.Content -> {
@@ -216,7 +216,7 @@ fun CartItemCard(
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.outlineVariant.copy(0.4f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
         Row(
@@ -230,7 +230,6 @@ fun CartItemCard(
                     .size(100.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .align(alignment = Alignment.CenterVertically)
             ) {
                 AsyncImage(
                     model = item.productImage.ifEmpty { "https://via.placeholder.com/100" },
@@ -331,7 +330,7 @@ private fun QuantitySelector(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Default.Clear, // Правильная иконка для уменьшения
+                Icons.Default.Clear,
                 contentDescription = "Уменьшить",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)

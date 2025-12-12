@@ -1,4 +1,4 @@
-package com.example.onlinestore.ui.components
+package com.example.onlinestore.ui.components.cards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,8 +29,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +50,6 @@ fun ProductCard(
     onAddToCart: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val isFavorite = remember { mutableStateOf(false) }
 
     Card(
         onClick = { onProductClick(product.id) },
@@ -62,7 +59,7 @@ fun ProductCard(
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
         Column(
@@ -74,7 +71,6 @@ fun ProductCard(
                     .height(150.dp)
                     .fillMaxWidth()
             ) {
-                // Изображение товара
                 AsyncImage(
                     model = product.imageUrl.ifEmpty { "https://via.placeholder.com/150" },
                     contentDescription = product.name,
@@ -116,15 +112,14 @@ fun ProductCard(
                 ) {
                     IconButton(
                         onClick = {
-                            isFavorite.value = !isFavorite.value
                             onFavoriteClick(product.id)
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
-                            imageVector = if (isFavorite.value) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = if (isFavorite.value) "Удалить из избранного" else "Добавить в избранное",
-                            tint = if (isFavorite.value) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                            imageVector = if (product.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = if (product.isFavorite) "Удалить из избранного" else "Добавить в избранное",
+                            tint = if (product.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

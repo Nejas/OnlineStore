@@ -1,4 +1,3 @@
-// 📁 ui/screens/home/viewmodel/HomeViewModel.kt
 package com.example.onlinestore.ui.screens.home.viewmodel
 
 import androidx.lifecycle.viewModelScope

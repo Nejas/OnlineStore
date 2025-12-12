@@ -11,8 +11,8 @@ data class User(
     val role: String,
     val isActive: Boolean = true,
     val createdAt: Long? = null,
-    val addresses: List<String> = emptyList()
+    val addresses: List<String> = emptyList() // Список форматированных адресов
 ) {
     val fullName: String
-        get() = "$firstName $lastName $middleName"
+        get() = listOfNotNull(firstName, lastName, middleName).joinToString(" ").trim()
 }
