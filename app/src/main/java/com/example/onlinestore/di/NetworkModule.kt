@@ -1,5 +1,6 @@
 package com.example.onlinestore.di
 
+import com.example.onlinestore.BuildConfig
 import com.example.onlinestore.data.config.AppConfig
 import com.example.onlinestore.data.local.datastore.UserPreferences
 import com.example.onlinestore.data.remote.api.AuthInterceptor
@@ -19,15 +20,21 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = AppConfig.BASE_URL
+    private val BASE_URL = AppConfig.BASE_URL
 
     @Provides
     @Singleton
     fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.ENABLE_NETWORK_LOGS) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
+
         return OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
+            .addInterceptor(loggingInterceptor)
             .addInterceptor(authInterceptor)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)

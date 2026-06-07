@@ -2,9 +2,10 @@ package com.example.onlinestore.ui.screens.home.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.example.onlinestore.domain.usecases.cart.CartUseCases
-import com.example.onlinestore.domain.usecases.products.FavoritesUseCases
 import com.example.onlinestore.domain.usecases.products.ProductUseCases
 import com.example.onlinestore.ui.mvi.BaseViewModel
+import com.example.onlinestore.ui.screens.home.data.HomeEffect
+import com.example.onlinestore.ui.screens.home.data.HomeIntent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

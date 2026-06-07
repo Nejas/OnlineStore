@@ -8,7 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
@@ -33,6 +33,7 @@ import com.example.onlinestore.ui.screens.product_detail.data.ProductDetailState
 import com.example.onlinestore.ui.screens.product_detail.viewmodel.ProductDetailEffect
 import com.example.onlinestore.ui.screens.product_detail.viewmodel.ProductDetailIntent
 import com.example.onlinestore.ui.screens.product_detail.viewmodel.ProductDetailViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +44,7 @@ fun ProductDetailScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -65,7 +67,11 @@ fun ProductDetailScreen(
             ProductDetailTopBar(
                 onBackClick = {onBackClick()},
                 onFavoriteClick = { viewModel.handleIntent(ProductDetailIntent.ToggleFavorite) },
-                onShareClick = { /* TODO: Реализовать шеринг */ },
+                onShareClick = {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar("Поделиться товаром пока нельзя")
+                    }
+                },
                 isFavorite = state.product?.isFavorite ?: false
             )
         },
@@ -124,7 +130,7 @@ private fun ProductDetailTopBar(
         navigationIcon = {
             IconButton(onClick = onBackClick) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Назад"
                 )
             }

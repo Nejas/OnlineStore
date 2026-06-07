@@ -19,15 +19,6 @@ abstract class BaseViewModel<Intent : BaseIntent, State : BaseState, Effect : Ba
 
     private val _intent: MutableSharedFlow<Intent> = MutableSharedFlow()
 
-    // Логирование для отладки
-    protected open fun logIntent(intent: Intent) {
-        println("🎯 Intent: ${intent.loggableName()}")
-    }
-
-    protected open fun logEffect(effect: Effect) {
-        println("✨ Effect: ${effect.loggableName()}")
-    }
-
     init {
         subscribeToIntents()
     }
@@ -35,7 +26,6 @@ abstract class BaseViewModel<Intent : BaseIntent, State : BaseState, Effect : Ba
     private fun subscribeToIntents() {
         viewModelScope.launch {
             _intent.collect { intent ->
-                logIntent(intent)
                 handleIntent(intent)
             }
         }
@@ -57,7 +47,6 @@ abstract class BaseViewModel<Intent : BaseIntent, State : BaseState, Effect : Ba
     protected fun setEffect(builder: () -> Effect) {
         viewModelScope.launch {
             val effect = builder()
-            logEffect(effect)
             _effect.send(effect)
         }
     }

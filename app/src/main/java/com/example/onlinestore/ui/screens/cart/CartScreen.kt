@@ -28,8 +28,8 @@ import coil.compose.AsyncImage
 import com.example.onlinestore.domain.models.CartItem
 import com.example.onlinestore.ui.components.*
 import com.example.onlinestore.ui.screens.cart.data.CartState
-import com.example.onlinestore.ui.screens.cart.viewmodel.CartEffect
-import com.example.onlinestore.ui.screens.cart.viewmodel.CartIntent
+import com.example.onlinestore.ui.screens.cart.data.CartEffect
+import com.example.onlinestore.ui.screens.cart.data.CartIntent
 import com.example.onlinestore.ui.screens.cart.viewmodel.CartViewModel
 import kotlinx.coroutines.flow.collectLatest
 

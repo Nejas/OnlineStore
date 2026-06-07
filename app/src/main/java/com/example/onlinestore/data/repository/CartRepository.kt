@@ -1,6 +1,6 @@
 package com.example.onlinestore.data.repository
 
-import com.example.onlinestore.data.config.AppConfig
+import com.example.onlinestore.data.config.AppConfig.buildFullImageUrl
 import com.example.onlinestore.data.remote.api.StoreApiService
 import com.example.onlinestore.data.remote.models.requests.AddToCartRequest
 import com.example.onlinestore.data.remote.models.requests.UpdateCartItemRequest
@@ -60,18 +60,13 @@ class CartRepository @Inject constructor(
                 AddToCartRequest(productId, variantId, quantity)
             )
 
-            println("🔵 [CartRepository] AddToCart Response: ${response.code()}")
-
             if (response.isSuccessful) {
                 val body = response.body()
-                println("🔵 [CartRepository] Response Body: $body")
 
                 if (body?.success == true) {
                     val cartItemData = body.cart_item
 
                     if (cartItemData != null) {
-                        println("🔵 [CartRepository] CartItem Data: $cartItemData")
-
                         val addedItem = cartItemData.toDomain().copy(
                             productImage = buildFullImageUrl(cartItemData.product.mainImageUrl)
                         )
@@ -79,35 +74,17 @@ class CartRepository @Inject constructor(
                         updateCacheAfterAdd(addedItem)
                         Result.success(addedItem)
                     } else {
-                        println("⚠️ [CartRepository] cart_item is null!")
-                        // Временное решение - создаем mock item
-                        val mockItem = CartItem(
-                            id = "temp_$productId",
-                            productId = productId,
-                            productName = "Товар добавлен",
-                            productImage = "",
-                            price = 0.0,
-                            quantity = quantity,
-                            size = null,
-                            color = null,
-                            variantId = variantId
-                        )
-                        updateCacheAfterAdd(mockItem)
-                        Result.success(mockItem)
+                        Result.failure(Exception("Сервер не вернул добавленный товар"))
                     }
                 } else {
                     val errorMsg = body?.error ?: body?.message ?: "Неизвестная ошибка"
-                    println("🔴 [CartRepository] Error: $errorMsg")
                     Result.failure(Exception(errorMsg))
                 }
             } else {
                 val errorMsg = "HTTP ошибка: ${response.code()}"
-                println("🔴 [CartRepository] HTTP Error: $errorMsg")
                 Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
-            println("🔴 [CartRepository] Exception: ${e.message}")
-            e.printStackTrace()
             Result.failure(Exception("Ошибка сети: ${e.message}"))
         }
     }
@@ -239,22 +216,4 @@ class CartRepository @Inject constructor(
         updateCache(currentItems)
     }
 
-    // Метод для формирования полного URL изображения (как в ProductResponse)
-    private fun buildFullImageUrl(imagePath: String?): String {
-        if (imagePath.isNullOrEmpty()) {
-            return "https://via.placeholder.com/150"
-        }
-
-        if (imagePath.startsWith("http")) {
-            return imagePath
-        }
-
-        val baseUrl = AppConfig.BASE_URL
-
-        return if (imagePath.startsWith("/")) {
-            "$baseUrl$imagePath"
-        } else {
-            "$baseUrl/$imagePath"
-        }
-    }
 }

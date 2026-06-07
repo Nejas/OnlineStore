@@ -55,7 +55,6 @@ class FavoritesViewModel @Inject constructor(
         viewModelScope.launch {
             toggleFavoriteUseCases(productId).onSuccess { isNowFavorite ->
                 if (!isNowFavorite) {
-                    // Товар удален из избранного - убираем из списка
                     val updatedFavorites = state.value.favorites.filter { it.id != productId }
                     setState {
                         copy(
@@ -65,7 +64,6 @@ class FavoritesViewModel @Inject constructor(
                     }
                     setEffect { FavoritesEffect.ShowMessage("Товар удален из избранного") }
                 } else {
-                    // Товар добавлен в избранное - перезагружаем список
                     loadFavorites()
                     setEffect { FavoritesEffect.ShowMessage("Товар добавлен в избранное") }
                 }

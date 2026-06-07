@@ -34,7 +34,7 @@ import com.example.onlinestore.ui.screens.profile.edit.viewmodel.EditProfileView
 fun NavGraphBuilder.authGraph(navController: NavController) {
     navigation(
         startDestination = Destination.Login.route,
-        route = Graphes.AUTH.route
+        route = Graph.AUTH.route
     ) {
         composable(Destination.Login.route) {
             val viewModel: AuthViewModel = hiltViewModel()
@@ -42,8 +42,8 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                 viewModel = viewModel,
                 onNavigateToRegister = { navController.navigate(Destination.Register.route) },
                 onNavigateToMain = {
-                    navController.navigate(Graphes.MAIN.route) {
-                        popUpTo(Graphes.AUTH.route) { inclusive = true }
+                    navController.navigate(Graph.MAIN.route) {
+                        popUpTo(Graph.AUTH.route) { inclusive = true }
                     }
                 },
                 modifier = Modifier.fillMaxSize()
@@ -56,8 +56,8 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                 viewModel = viewModel,
                 onNavigateToLogin = { navController.navigate(Destination.Login.route) },
                 onNavigateToMain = {
-                    navController.navigate(Graphes.MAIN.route) {
-                        popUpTo(Graphes.AUTH.route) { inclusive = true }
+                    navController.navigate(Graph.MAIN.route) {
+                        popUpTo(Graph.AUTH.route) { inclusive = true }
                     }
                 },
                 modifier = Modifier.fillMaxSize()
@@ -69,7 +69,7 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
 fun NavGraphBuilder.mainGraph(navController: NavController) {
     navigation(
         startDestination = Destination.Home.route,
-        route = Graphes.MAIN.route
+        route = Graph.MAIN.route
     ) {
         composable(Destination.Home.route) {
             val homeViewModel: HomeViewModel = hiltViewModel()
@@ -95,7 +95,7 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
                 onBackClick = { navController.popBackStack() },
                 onContinueShopping = {
                     navController.navigate(route = Destination.Home.route) {
-                        popUpTo(Graphes.MAIN.route)
+                        popUpTo(Graph.MAIN.route)
                             {saveState = true }
                         launchSingleTop = true
                         restoreState = true
@@ -125,8 +125,8 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
                     //navController.navigate(Destination.Settings.route)
                 },
                 onLogout = {
-                    navController.navigate(Graphes.AUTH.route) {
-                        popUpTo(Graphes.ROOT.route) { inclusive = true }
+                    navController.navigate(Graph.AUTH.route) {
+                        popUpTo(Graph.ROOT.route) { inclusive = true }
                     }
                 }
             )
@@ -189,21 +189,21 @@ fun NavGraphBuilder.mainGraph(navController: NavController) {
 
 fun NavGraphBuilder.rootGraph(navController: NavController) {
     navigation(
-        startDestination = Graphes.SPLASH.route,
-        route = Graphes.ROOT.route
+        startDestination = Graph.SPLASH.route,
+        route = Graph.ROOT.route
     ) {
-        composable(Graphes.SPLASH.route) {
+        composable(Graph.SPLASH.route) {
             val authViewModel: AuthViewModel = hiltViewModel()
             SplashScreen(
                 authViewModel = authViewModel,
                 onNavigateToMain = {
-                    navController.navigate(Graphes.MAIN.route) {
-                        popUpTo(Graphes.ROOT.route) { inclusive = true }
+                    navController.navigate(Graph.MAIN.route) {
+                        popUpTo(Graph.ROOT.route) { inclusive = true }
                     }
                 },
                 onNavigateToAuth = {
-                    navController.navigate(Graphes.AUTH.route) {
-                        popUpTo(Graphes.ROOT.route) { inclusive = true }
+                    navController.navigate(Graph.AUTH.route) {
+                        popUpTo(Graph.ROOT.route) { inclusive = true }
                     }
                 }
             )

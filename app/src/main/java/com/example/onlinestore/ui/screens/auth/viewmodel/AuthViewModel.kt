@@ -1,4 +1,3 @@
-// presentation/screens/auth/viewmodel/AuthViewModel.kt
 package com.example.onlinestore.ui.screens.auth.viewmodel
 
 import androidx.lifecycle.ViewModel

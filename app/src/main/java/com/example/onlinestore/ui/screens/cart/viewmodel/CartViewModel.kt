@@ -3,6 +3,8 @@ package com.example.onlinestore.ui.screens.cart.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.example.onlinestore.domain.usecases.cart.CartUseCases
 import com.example.onlinestore.ui.mvi.BaseViewModel
+import com.example.onlinestore.ui.screens.cart.data.CartEffect
+import com.example.onlinestore.ui.screens.cart.data.CartIntent
 import com.example.onlinestore.ui.screens.cart.data.CartState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -14,22 +16,21 @@ class CartViewModel @Inject constructor(
     private val cartUseCases: CartUseCases
 ) : BaseViewModel<CartIntent, CartState, CartEffect>() {
 
-    // Потоки для наблюдения за корзиной
-    private val cartItemsFlow = cartUseCases.repository.observeCartItems()
+    private val cartItemsFlow = cartUseCases.observeCartItems()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-    private val cartTotalFlow = cartUseCases.repository.observeCartTotal()
+    private val cartTotalFlow = cartUseCases.observeCartTotal()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = 0.0
         )
 
-    val cartItemsCountFlow = cartUseCases.repository.observeCartItemsCount()
+    val cartItemsCountFlow = cartUseCases.observeCartItemsCount()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -37,9 +38,7 @@ class CartViewModel @Inject constructor(
         )
 
     init {
-        // Начинаем наблюдение за изменениями корзины
         observeCartChanges()
-        // Загружаем корзину при создании
         processIntent(CartIntent.LoadCart)
     }
 
@@ -199,7 +198,6 @@ class CartViewModel @Inject constructor(
         }
     }
 
-    // Вспомогательные методы для UI
     fun getFormattedTotal(): String {
         val total = cartTotalFlow.value
         return "%.2f ₽".format(total)

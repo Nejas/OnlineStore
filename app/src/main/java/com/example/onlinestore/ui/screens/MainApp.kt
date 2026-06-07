@@ -14,7 +14,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.onlinestore.ui.components.BottomNavigationBar
 import com.example.onlinestore.ui.navigation.Destination
-import com.example.onlinestore.ui.navigation.Graphes
+import com.example.onlinestore.ui.navigation.Graph
 import com.example.onlinestore.ui.navigation.rootGraph
 import com.example.onlinestore.ui.theme.OnlineStoreTheme
 
@@ -45,7 +45,7 @@ fun MainApp(
         Column(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
-                startDestination = Graphes.ROOT.route,
+                startDestination = Graph.ROOT.route,
                 modifier = Modifier.weight(1f)
             ) {
                 rootGraph(navController)

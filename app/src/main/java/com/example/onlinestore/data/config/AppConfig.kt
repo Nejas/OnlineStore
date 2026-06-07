@@ -1,20 +1,21 @@
 package com.example.onlinestore.data.config
+import com.example.onlinestore.BuildConfig
+
 object AppConfig
 {
-    //const val BASE_URL = "http://172.20.10.3:3000"
-    const val BASE_URL = "http://192.168.31.178:3000"
+    const val PLACEHOLDER_IMAGE_URL = "https://via.placeholder.com/150"
+    val BASE_URL: String = BuildConfig.BASE_URL
+
     fun buildFullImageUrl(imagePath: String?): String {
         if (imagePath.isNullOrEmpty()) {
-            return "https://via.placeholder.com/150"
+            return PLACEHOLDER_IMAGE_URL
         }
 
-        // Если путь уже полный URL, возвращаем как есть
         if (imagePath.startsWith("http")) {
             return imagePath
         }
 
-        // Базовый URL - можно вынести в константу или получать из BuildConfig
-        val baseUrl = AppConfig.BASE_URL
+        val baseUrl = BASE_URL.trimEnd('/')
 
         return if (imagePath.startsWith("/")) {
             "$baseUrl$imagePath"

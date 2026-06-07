@@ -38,7 +38,6 @@ class OrdersViewModel @Inject constructor(
                 )
             }
             val result = orderUseCases.getMyOrders()
-            println("getMyOrders result: $result")
             when (result) {
                 is Resource.Success -> {
                     val orders = result.data.orEmpty()

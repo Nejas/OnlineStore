@@ -26,8 +26,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.onlinestore.ui.components.SearchBar
 import com.example.onlinestore.ui.components.ErrorState
 import com.example.onlinestore.ui.components.ProductsGrid
-import com.example.onlinestore.ui.screens.home.viewmodel.HomeEffect
-import com.example.onlinestore.ui.screens.home.viewmodel.HomeIntent
+import com.example.onlinestore.ui.screens.home.data.HomeEffect
+import com.example.onlinestore.ui.screens.home.data.HomeIntent
 import com.example.onlinestore.ui.screens.home.viewmodel.HomeViewModel
 
 

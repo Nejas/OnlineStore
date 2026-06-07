@@ -1,4 +1,5 @@
-package com.example.onlinestore.ui.screens.cart.viewmodel
+package com.example.onlinestore.ui.screens.cart.data
+
 import com.example.onlinestore.ui.mvi.BaseEffect
 
 sealed class CartEffect : BaseEffect {

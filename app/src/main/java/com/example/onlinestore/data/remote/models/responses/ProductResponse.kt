@@ -5,7 +5,6 @@ import com.example.onlinestore.domain.models.Product
 import com.example.onlinestore.domain.models.ProductVariant
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
-import com.example.onlinestore.data.config.AppConfig
 import com.example.onlinestore.data.config.AppConfig.buildFullImageUrl
 
 @JsonClass(generateAdapter = true)

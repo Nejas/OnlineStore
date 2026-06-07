@@ -1,4 +1,4 @@
-package com.example.onlinestore.ui.screens.home.viewmodel
+package com.example.onlinestore.ui.screens.home.data
 
 import com.example.onlinestore.ui.mvi.BaseIntent
 

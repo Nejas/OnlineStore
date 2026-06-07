@@ -14,15 +14,13 @@ import com.example.onlinestore.domain.repository.IOrderHistoryRepository
 import com.example.onlinestore.domain.repository.IOrderRepository
 import com.example.onlinestore.domain.repository.IProductRepository
 import com.example.onlinestore.domain.repository.IUserRepository
-import com.example.onlinestore.domain.usecases.user.ProfileUseCases
 import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.components.SingletonComponent
 
 @Module
-@InstallIn(ViewModelComponent::class)
+@InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
     @Binds
@@ -37,13 +35,6 @@ abstract class RepositoryModule {
     @Binds
     abstract fun bindUserRepository(repository: UserRepository): IUserRepository
 
-    companion object {
-        @Provides
-        fun provideProfileUseCases(repository: IUserRepository): ProfileUseCases {
-            return ProfileUseCases(repository)
-        }
-
-    }
     @Binds
     abstract fun bindAddressRepository(repository: AddressRepository): IAddressRepository
 

@@ -3,10 +3,11 @@ package com.example.onlinestore.domain.usecases.cart
 import com.example.onlinestore.domain.models.CartItem
 import com.example.onlinestore.domain.models.Product
 import com.example.onlinestore.domain.repository.ICartRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class CartUseCases @Inject constructor(
-    val repository: ICartRepository
+    private val repository: ICartRepository
 ) {
     suspend fun addToCartById(
         productId: String,
@@ -34,18 +35,8 @@ class CartUseCases @Inject constructor(
         )
     }
 
-    // CartUseCases.kt
     suspend fun getCartItems(): Result<List<CartItem>> {
-        return try {
-            // ДОБАВЬТЕ ЛОГИРОВАНИЕ
-            println("DEBUG: Вызов getCartItems()")
-            val result = repository.getCartItems()
-            println("DEBUG: Результат getCartItems: $result")
-            result
-        } catch (e: Exception) {
-            println("DEBUG: Ошибка в getCartItems: ${e.message}")
-            Result.failure(e)
-        }
+        return repository.getCartItems()
     }
 
     suspend fun updateCartItem(cartItemId: String, quantity: Int): Result<CartItem> {
@@ -66,5 +57,17 @@ class CartUseCases @Inject constructor(
 
     suspend fun getCartItemsCount(): Result<Int> {
         return repository.getCartItemsCount()
+    }
+
+    fun observeCartItems(): Flow<List<CartItem>> {
+        return repository.observeCartItems()
+    }
+
+    fun observeCartTotal(): Flow<Double> {
+        return repository.observeCartTotal()
+    }
+
+    fun observeCartItemsCount(): Flow<Int> {
+        return repository.observeCartItemsCount()
     }
 }

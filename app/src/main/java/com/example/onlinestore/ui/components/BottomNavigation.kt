@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.onlinestore.ui.components.data.BottomNavItem
-import com.example.onlinestore.ui.navigation.Graphes
+import com.example.onlinestore.ui.navigation.Graph
 
 @Composable
 fun BottomNavigationBar(
@@ -35,7 +35,7 @@ fun BottomNavigationBar(
                 onClick = {
                     if (currentRoute != item.route) {
                         navController.navigate(item.route) {
-                            popUpTo(Graphes.MAIN.route) {
+                            popUpTo(Graph.MAIN.route) {
                                 saveState = true
                             }
                             launchSingleTop = true

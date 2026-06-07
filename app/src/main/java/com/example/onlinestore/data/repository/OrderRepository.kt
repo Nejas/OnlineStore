@@ -7,13 +7,15 @@ import com.example.onlinestore.domain.models.Order
 import com.example.onlinestore.domain.models.OrderStatusHistory
 import com.example.onlinestore.domain.models.OrdersPagedResponse
 import com.example.onlinestore.domain.models.Resource
+import com.example.onlinestore.domain.repository.ICartRepository
 import com.example.onlinestore.domain.repository.IOrderRepository
+import com.example.onlinestore.data.local.datastore.UserPreferences
 import javax.inject.Inject
 
 class OrderRepository @Inject constructor(
     private val apiService: StoreApiService,
-    private val cartRepository: com.example.onlinestore.domain.repository.ICartRepository,
-    private val userPreferences: com.example.onlinestore.data.local.datastore.UserPreferences
+    private val cartRepository: ICartRepository,
+    private val userPreferences: UserPreferences
 ) : IOrderRepository {
 
     override suspend fun getOrders(userId: String?): Resource<List<Order>> {
@@ -27,20 +29,14 @@ class OrderRepository @Inject constructor(
             if (response.isSuccessful) {
                 val apiResponse = response.body()
                 if (apiResponse?.success == true) {
-                    // Безопасное получение данных
                     val data = apiResponse.data
                     val ordersList = data?.orders ?: emptyList()
 
-                    // Преобразуем с проверкой на null
                     val orders = mutableListOf<Order>()
                     for (orderResponse in ordersList) {
                         try {
-                            // Проверяем, что orderResponse не null
-                            if (orderResponse != null) {
-                                orders.add(orderResponse.toDomain())
-                            }
+                            orders.add(orderResponse.toDomain())
                         } catch (e: Exception) {
-                            // Пропускаем некорректные записи
                             continue
                         }
                     }
@@ -63,7 +59,6 @@ class OrderRepository @Inject constructor(
             if (response.isSuccessful) {
                 val apiResponse = response.body()
                 if (apiResponse?.success == true) {
-                    // Проверяем, что data не null
                     val orderData = apiResponse.data
                     if (orderData != null) {
                         Resource.Success(orderData.toDomain())
@@ -153,13 +148,10 @@ class OrderRepository @Inject constructor(
                 if (apiResponse?.success == true) {
                     val historyData = apiResponse.data
                     if (historyData != null) {
-                        // Преобразуем с проверкой
                         val history = mutableListOf<OrderStatusHistory>()
                         for (item in historyData) {
                             try {
-                                if (item != null) {
-                                    history.add(item.toDomain())
-                                }
+                                history.add(item.toDomain())
                             } catch (e: Exception) {
                                 continue
                             }

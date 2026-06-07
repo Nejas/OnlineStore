@@ -36,6 +36,7 @@ fun RegisterScreen(
     var phone by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var validationError by remember { mutableStateOf<String?>(null) }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -51,10 +52,11 @@ fun RegisterScreen(
         title = "Регистрация",
         submitButtonText = "Зарегистрироваться",
         isLoading = state.isLoading,
-        error = state.error,
+        error = validationError ?: state.error,
         onSubmit = {
+            validationError = null
             if (password != confirmPassword) {
-                // TODO: Показать ошибку валидации
+                validationError = "Пароли не совпадают"
                 return@AuthForm
             }
             viewModel.onIntent(

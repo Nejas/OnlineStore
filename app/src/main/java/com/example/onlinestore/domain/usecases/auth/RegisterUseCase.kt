@@ -16,10 +16,6 @@ private val authRepository: IAuthRepository
         middleName: String? = null,
         phone: String? = null
     ): Result<AuthResponse> {
-
-        println("🟡 USE_CASE: === REGISTER USECASE START ===")
-        val result = authRepository.register(email, password, firstName, lastName, middleName, phone)
-        println("🟡 USE_CASE: Repository result - isSuccess: ${result.isSuccess}")
-        return result
+        return authRepository.register(email, password, firstName, lastName, middleName, phone)
     }
 }

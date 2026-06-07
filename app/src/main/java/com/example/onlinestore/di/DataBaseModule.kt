@@ -15,7 +15,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DataBaseModule {
+object DatabaseModule {
 
     @Provides
     @Singleton
@@ -24,8 +24,7 @@ object DataBaseModule {
             context,
             AppDatabase::class.java,
             "online_store.db"
-        ).fallbackToDestructiveMigration() // Удаляет и пересоздает БД при миграции
-            .build()
+        ).build()
     }
 
     @Provides

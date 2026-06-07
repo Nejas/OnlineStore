@@ -55,73 +55,51 @@ class CheckoutViewModel @Inject constructor(
         processIntent(CheckoutIntent.LoadData)
     }
     private fun loadData() {
-        println("DEBUG: CheckoutViewModel.loadData() вызван")
         viewModelScope.launch {
             setState { CheckoutState.Loading }
-            println("DEBUG: Состояние установлено в Loading")
             try {
-                println("DEBUG: Получение пользователя...")
 
                 val user = userPreferences.getUser() ?: run {
-                    println("DEBUG: Пользователь не найден!")
                     setEffect { CheckoutEffect.ShowError("Пользователь не авторизован") }
                     return@launch
                 }
-                println("DEBUG: Пользователь: ${user?.userId ?: "НЕТ"}")
 
 
-                println("DEBUG: Загрузка корзины для userId: ${user.userId}")
                 val cartItemsResult = cartUseCases.getCartItems()
-                println("DEBUG: Результат корзины: ${cartItemsResult.isSuccess}")
                 if (cartItemsResult.isFailure) {
                     setState { CheckoutState.Error("Ошибка загрузки корзины") }
                     return@launch
                 }
                 val cartItems = cartItemsResult.getOrThrow()
 
-                // ДОБАВЬТЕ ЛОГИРОВАНИЕ:
-                println("DEBUG: Корзина загружена, товаров: ${cartItems.size}")
-
                 if (cartItems.isEmpty()) {
                     setState { CheckoutState.Empty }
                     return@launch
                 }
 
-                // 2. Загружаем адреса
                 val addressesResult = addressUseCases.getUserAddresses(user.userId)
-
-                // ДОБАВЬТЕ ЛОГИРОВАНИЕ:
-                println("DEBUG: Результат загрузки адресов: $addressesResult")
 
                 val addresses = when (addressesResult) {
                     is Resource.Success -> {
                         val data = addressesResult.data ?: emptyList()
-                        println("DEBUG: Адресов получено: ${data.size}")
                         data
                     }
                     is Resource.Error -> {
-                        println("DEBUG: Ошибка загрузки адресов: ${addressesResult.message}")
                         setState { CheckoutState.Error(addressesResult.message ?: "Ошибка загрузки адресов") }
                         return@launch
                     }
                     else -> {
-                        println("DEBUG: Адреса в состоянии Loading")
                         emptyList()
                     }
                 }
 
-                // 3. Получаем способы оплаты
                 val paymentMethods = PaymentMethod.getDefaultMethods()
-                println("DEBUG: Методов оплаты: ${paymentMethods.size}")
 
-                // Рассчитываем итоги
                 val itemsTotal = cartItems.sumOf { it.totalPrice }
                 val shippingCost = calculateShippingCost(itemsTotal)
                 val total = itemsTotal + shippingCost
 
-                // Выбираем адреса по умолчанию
                 val defaultShippingAddress = addresses.find { it.isDefaultShipping }
-                println("DEBUG: Установка состояния Content")
 
                 setState {
                     CheckoutState.Content(
@@ -136,11 +114,8 @@ class CheckoutViewModel @Inject constructor(
                     )
                 }
 
-                println("DEBUG: Состояние установлено успешно")
 
             } catch (e: Exception) {
-                println("DEBUG: Исключение при загрузке: ${e.message}")
-                e.printStackTrace()
                 setState { CheckoutState.Error(e.message ?: "Ошибка загрузки данных") }
                 setEffect { CheckoutEffect.ShowError("Не удалось загрузить данные") }
             }
@@ -373,22 +348,17 @@ class CheckoutViewModel @Inject constructor(
 
                 when (result) {
                     is Resource.Success -> {
-                        println("DEBUG: createOrder SUCCESS, data = ${result.data}")
                         val orderId = result.data?.id
                         if (orderId != null) {
-                            println("DEBUG: createOrder OrderCreated with id = $orderId")
                             setEffect { CheckoutEffect.OrderCreated(orderId) }
                         } else {
-                            println("DEBUG: createOrder success BUT orderId is null")
                             setEffect { CheckoutEffect.ShowError("Заказ создан, но ID не получен") }
                         }
                     }
                     is Resource.Error -> {
-                        println("DEBUG: createOrder ERROR: ${result.message}")
                         setEffect { CheckoutEffect.ShowError(result.message ?: "Ошибка создания заказа") }
                     }
                     is Resource.Loading -> {
-                        println("DEBUG: createOrder LOADING")
                     }
                 }
             } catch (e: Exception) {

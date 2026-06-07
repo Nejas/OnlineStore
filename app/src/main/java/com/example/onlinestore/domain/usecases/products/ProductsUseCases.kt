@@ -5,10 +5,7 @@ import com.example.onlinestore.domain.models.Product
 import com.example.onlinestore.domain.repository.IProductRepository
 import javax.inject.Inject
 
-class ProductUseCases @Inject constructor(
-    val repository: IProductRepository
-) {
-    // GetProducts UseCase
+object ProductUseCases {
     class GetProducts @Inject constructor(
         private val repository: IProductRepository
     ) {
@@ -16,7 +13,7 @@ class ProductUseCases @Inject constructor(
             return repository.getProducts(page, search)
         }
     }
-    // GetCategories UseCase
+
     class GetCategories @Inject constructor(
         private val repository: IProductRepository
     ) {
@@ -25,7 +22,6 @@ class ProductUseCases @Inject constructor(
         }
     }
 
-    // GetProductDetail UseCase
     class GetProductDetail @Inject constructor(
         private val repository: IProductRepository
     ) {
@@ -34,7 +30,6 @@ class ProductUseCases @Inject constructor(
         }
     }
 
-    // SearchProducts UseCase
     class SearchProducts @Inject constructor(
         private val repository: IProductRepository
     ) {
@@ -43,7 +38,6 @@ class ProductUseCases @Inject constructor(
         }
     }
 
-    // ToggleFavorite UseCase
     class ToggleFavorite @Inject constructor(
         private val repository: IProductRepository
     ) {
@@ -52,7 +46,6 @@ class ProductUseCases @Inject constructor(
         }
     }
 
-    // GetFavorites UseCase
     class GetFavorites @Inject constructor(
         private val repository: IProductRepository
     ) {
